@@ -687,7 +687,9 @@ func _wave_night() -> void:
 	if day >= Balance.WAVE_DAY and randf() < Balance.WAVE_AIR_INFECT_CHANCE:
 		var victim := _random_healthy()
 		if victim != null:
-			victim.infect()                   # Nobody sees it happen
+			var known := victim.known_status
+			victim.infect()                   # Nobody sees it happen:
+			victim.known_status = known       # their file still says what it said before
 
 func _forced_entry(count: int) -> void:
 	_skip_admission = true

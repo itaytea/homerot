@@ -11,6 +11,7 @@ extends Node
 ## - bass loop: mornings only, if 1 or fewer people are infected
 ## - guitar: mornings only, if there's more food than mouths (residents + you) and the farm isn't stressed
 ##   (stressed: the average stress of everyone home is HIGH_STRESS or more)
+## - drums and guitar also stay out for good once the outbreak wave has hit (after Balance.WAVE_DAY)
 ## - glitter: mornings only, if fewer than half the farm is infected
 ## - swells: day and night; after night SWELLS_SAFE_NIGHTS they stop if half or
 ##   more of the farm is infected or there's less food than mouths
@@ -83,7 +84,7 @@ func _morning_rises() -> void:
 	var infected := _infected_count()
 	_fade("bass_pad", true)
 	_fade("high_pad", true)
-	var calm := _average_stress() < HIGH_STRESS
+	var calm := _average_stress() < HIGH_STRESS and GameState.day <= Balance.WAVE_DAY   # The wave silences them
 	_fade("drums", infected <= 1 and calm)
 	_fade("bass_loop", infected <= 1)
 	_fade("guitar", GameState.meals > _mouths() and calm)

@@ -9,8 +9,13 @@ extends Control
 ## Sound: text scrolls with a blip every few letters (`voice`: a sound name in Sfx,
 ## "click" unless a speaker sets their own), with a slight pitch wobble.
 ## Moving on to the next line, or closing the box, clicks.
+## Player choices (Dialogue Manager responses, "- answer" lines): once the line before them
+## has finished scrolling, the answers pop up one by one as a column of buttons under the
+## text, as wide as the text. Picking one plays its reply lines, then the cue goes on.
 
 signal _advanced
+signal _typed                            # The current line has finished scrolling
+signal _chosen(response: DialogueResponse)
 
 @export var text_label: RichTextLabel
 @export var name_label: Label            ## Optional: leave empty if the speaker's name is shown elsewhere
@@ -26,6 +31,12 @@ const STOPS := ".?!…"                    # Long pause after these...
 const COMMAS := ",;:"                    # ...short pause after these...
 const CLOSERS := "\"'”’)*"              # ...and a closing quote/bracket after them still counts
 const BLIP_PITCH_JITTER := 0.08
+const CHOICE_HEIGHT := 11                # Each answer button (game pixels)
+const CHOICE_GAP := 2
+const CHOICE_TOP_GAP := 2                # Between the text and the first answer
+const CHOICE_POP_STAGGER := 0.09         # Answers pop up one after another
+const CHOICE_POP_TIME := 0.14
+const CHOICE_TEXT_COLOR := Color(0.14, 0.12, 0.12)
 const BLIP_VOLUME_DB := {"click": -14.0}  # Per-sound blip volume (default VOICE_VOLUME_DB)
 const VOICE_VOLUME_DB := 2.0             # Visitors' speech blips
 
@@ -40,6 +51,9 @@ var _pause := 0.0   # Seconds left of a punctuation pause
 var _plain := ""    # The line as shown, without tags (to look at the punctuation)
 var _blip := AudioStreamPlayer.new()   # One player, restarted per blip, so blips never pile up
 var _letters_since_blip := 0
+var _choosing := false                   # Answers are up: clicks go to them, not to the text
+var choice_look: Button = null           # Answer buttons copy this button's look (the screen's own buttons)
+var _choices: VBoxContainer
 
 
 func _ready() -> void:
@@ -47,6 +61,12 @@ func _ready() -> void:
 	text_label.install_effect(WaveTextEffect.new())
 	text_label.install_effect(BleedTextEffect.new())
 	add_child(_blip)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", CHOICE_GAP)
+	_choices.alignment = BoxContainer.ALIGNMENT_CENTER
+	_choices.position = Vector2(0, size.y + CHOICE_TOP_GAP)
+	_choices.size = Vector2(size.x, 0)
+	add_child(_choices)
 	if hide_when_idle:
 		hide()
 
@@ -65,8 +85,16 @@ func play(resource: DialogueResource, cue: String, extra_game_states: Array = []
 			name_label.text = line.character
 		shown_lines.append(("%s: %s" % [line.character, line.text]) if line.character != "" else line.text)
 		_start_typing(line.text)
-		await _advanced
-		line = await DialogueManager.get_next_dialogue_line(resource, line.next_id, extra_game_states)
+		var answers := line.responses.filter(func(r: DialogueResponse) -> bool: return r.is_allowed)
+		if answers.is_empty():
+			await _advanced
+			line = await DialogueManager.get_next_dialogue_line(resource, line.next_id, extra_game_states)
+			continue
+		if is_typing:
+			await _typed                       # The answers wait for the line to finish
+		var picked: DialogueResponse = await _ask(answers)
+		shown_lines.append("> " + picked.text)
+		line = await DialogueManager.get_next_dialogue_line(resource, picked.next_id, extra_game_states)
 	is_playing = false
 	if hide_when_idle:
 		hide()
@@ -75,7 +103,7 @@ func play(resource: DialogueResource, cue: String, extra_game_states: Array = []
 ## Skip the scrolling if it's still going, otherwise move to the next line.
 ## Called by clicks and Enter/Space; other scripts can call it too.
 func advance() -> void:
-	if not is_playing:
+	if not is_playing or _choosing:
 		return
 	if is_typing:
 		_finish_typing()
@@ -99,6 +127,46 @@ func _start_typing(text: String) -> void:
 func _finish_typing() -> void:
 	text_label.visible_characters = -1   # -1 = show everything
 	is_typing = false
+	_typed.emit()
+
+
+## The player's answers, one button each, popping up one after another. Returns the one picked.
+func _ask(answers: Array) -> DialogueResponse:
+	_choosing = true
+	for c in _choices.get_children():
+		c.queue_free()
+	var buttons: Array[Button] = []
+	for r: DialogueResponse in answers:
+		var b := Button.new()
+		b.text = r.text
+		b.custom_minimum_size = Vector2(size.x, CHOICE_HEIGHT)
+		b.add_theme_font_size_override("font_size", 8)
+		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, CHOICE_TEXT_COLOR)
+		if choice_look:
+			for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+				b.add_theme_stylebox_override(st, choice_look.get_theme_stylebox(st))
+		b.modulate.a = 0.0
+		b.pressed.connect(func(): _chosen.emit(r))
+		_choices.add_child(b)
+		buttons.append(b)
+	_choices.size = Vector2(size.x, 0)
+	await get_tree().process_frame             # Laid out: now they can pop
+	for i in buttons.size():
+		var b := buttons[i]
+		b.pivot_offset = b.size / 2.0
+		b.scale = Vector2(0.6, 0.6)
+		var t := create_tween().set_parallel()
+		t.tween_property(b, "modulate:a", 1.0, CHOICE_POP_TIME).set_delay(i * CHOICE_POP_STAGGER)
+		t.tween_property(b, "scale", Vector2.ONE, CHOICE_POP_TIME).set_delay(i * CHOICE_POP_STAGGER).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if Cursor.pad_mode and not buttons.is_empty():
+		buttons[0].grab_focus()                 # Keys / gamepad: start on the first answer
+	var picked: DialogueResponse = await _chosen
+	Sfx.click()
+	for c in _choices.get_children():
+		c.queue_free()
+	_choosing = false
+	return picked
 
 
 func _process(delta: float) -> void:

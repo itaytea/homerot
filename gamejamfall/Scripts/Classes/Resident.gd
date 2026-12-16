@@ -21,7 +21,7 @@ const NAMES := ["Itay", "Darinah", "Sam", "Keira", "Cameron", "Joan", "Iwa",
 
 #identity
 var name : String
-var portrait_id: int #for now, if drinah decides to have a randomized system itll be different
+var portrait_id: int #for now, if darinah decides to have a randomized system itll be different
 var base_id: int
 var clothes_id: int
 var face_id: int

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dax0428kae80t"]
 
 [ext_resource type="Script" uid="uid://dteg38rceiro8" path="res://Scripts/command.gd" id="1_cmd"]
-[ext_resource type="Texture2D" uid="uid://dnf5ayvj343kt" path="res://Sprites/background_command.png" id="2_bg"]
-[ext_resource type="Texture2D" uid="uid://bpc41mq3nbaa5" path="res://Sprites/base_name_textbox.png" id="3_textbox"]
+[ext_resource type="Texture2D" path="res://Sprites/command_dollhouse.png" id="2_bg"]
+[ext_resource type="Script" path="res://Scripts/UI/dollhouse.gd" id="3_house"]
 [ext_resource type="Script" path="res://Scripts/UI/spores.gd" id="4_spores"]
 
 [sub_resource type="StyleBoxFlat" id="btn_disabled"]
@@ -64,7 +64,37 @@ Label/colors/font_color = Color(0.14, 0.12, 0.12, 1)
 [sub_resource type="StyleBoxEmpty" id="header_baseline"]
 content_margin_top = 6.0
 
-[node name="Command" type="Control" unique_id=261065270]
+[sub_resource type="StyleBoxFlat" id="ground_normal"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.772, 0.78, 0.867, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09, 0.09, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="ground_hover"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.92, 0.92, 0.96, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09, 0.09, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="ground_pressed"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.6, 0.59, 0.72, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09, 0.09, 0.1, 1)
+
+[node name="Command" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -75,110 +105,96 @@ mouse_filter = 2
 theme = SubResource("cmd_theme")
 script = ExtResource("1_cmd")
 
-[node name="Background" type="TextureRect" parent="." unique_id=639800623]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 0
 offset_right = 240.0
 offset_bottom = 135.0
 mouse_filter = 2
 texture = ExtResource("2_bg")
 
-[node name="Panel" type="NinePatchRect" parent="." unique_id=826892523]
-self_modulate = Color(1, 1, 1, 0.7)
+[node name="Dollhouse" type="Control" parent="."]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 4.0
-offset_right = 234.0
-offset_bottom = 131.0
-texture = ExtResource("3_textbox")
-patch_margin_left = 6
-patch_margin_top = 6
-patch_margin_right = 6
-patch_margin_bottom = 6
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+script = ExtResource("3_house")
 
-[node name="Header" type="HBoxContainer" parent="Panel" unique_id=1963078174]
+[node name="List" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 7.0
-offset_top = 3.0
-offset_right = 221.0
-offset_bottom = 17.0
-theme_override_constants/separation = 10
-
-[node name="Day" type="Label" parent="Panel/Header" unique_id=1751613699]
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-
-[node name="Food" type="Label" parent="Panel/Header" unique_id=1565292041]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_styles/normal = SubResource("header_baseline")
-
-[node name="Materials" type="Label" parent="Panel/Header" unique_id=518768959]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_styles/normal = SubResource("header_baseline")
-
-[node name="Farm" type="Label" parent="Panel/Header" unique_id=1388602198]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_styles/normal = SubResource("header_baseline")
-
-[node name="Columns" type="HBoxContainer" parent="Panel" unique_id=1871268862]
-layout_mode = 0
-offset_left = 7.0
-offset_top = 17.0
-offset_right = 221.0
-offset_bottom = 25.0
-
-[node name="Name" type="Label" parent="Panel/Columns" unique_id=1797006211]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 0.6)
-theme_override_font_sizes/font_size = 8
-text = "NAME"
-
-[node name="Status" type="Label" parent="Panel/Columns" unique_id=1840210379]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 0.6)
-theme_override_font_sizes/font_size = 8
-text = "INFECTED?"
-
-[node name="Days" type="Label" parent="Panel/Columns" unique_id=1747716577]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 0.6)
-theme_override_font_sizes/font_size = 8
-text = "DAYS ON FARM"
-
-[node name="Actions" type="Label" parent="Panel/Columns" unique_id=1743796573]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 0.6)
-theme_override_font_sizes/font_size = 8
-text = "ACTIONS"
-
-[node name="Rows" type="VBoxContainer" parent="Panel" unique_id=1310381842]
-layout_mode = 0
-offset_left = 7.0
-offset_top = 25.0
-offset_right = 221.0
-offset_bottom = 110.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 91.0
+offset_bottom = 100.0
+mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Warning" type="Label" parent="Panel" unique_id=2087121642]
+[node name="Day" type="Label" parent="."]
 layout_mode = 0
-offset_left = 7.0
-offset_top = 110.0
-offset_right = 160.0
-offset_bottom = 126.0
-theme_override_colors/font_color = Color(0.62, 0.16, 0.14, 1)
-theme_override_constants/line_spacing = -2
+offset_left = 96.0
+offset_top = 1.0
+offset_right = 150.0
+offset_bottom = 17.0
+theme_override_font_sizes/font_size = 16
+text = "DAY 1"
+
+[node name="Pressure" type="Label" parent="."]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 18.0
+offset_right = 237.0
+offset_bottom = 27.0
 theme_override_font_sizes/font_size = 8
 
-[node name="EndDay" type="Button" parent="Panel" unique_id=1326504211]
+[node name="Food" type="Label" parent="."]
 layout_mode = 0
-offset_left = 164.0
-offset_top = 111.0
-offset_right = 221.0
-offset_bottom = 124.0
+offset_left = 140.0
+offset_top = 3.0
+offset_right = 237.0
+offset_bottom = 11.0
+theme_override_font_sizes/font_size = 8
+text = "FOOD 0 > 0"
+horizontal_alignment = 2
+
+[node name="Farm" type="Label" parent="."]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 12.0
+offset_right = 237.0
+offset_bottom = 20.0
+theme_override_font_sizes/font_size = 8
+text = "MATS 0   BEDS 0/0"
+horizontal_alignment = 2
+
+[node name="Warning" type="Label" parent="."]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 114.0
+offset_right = 155.0
+offset_bottom = 134.0
+theme_override_colors/font_color = Color(1, 0.62, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+vertical_alignment = 1
+
+[node name="Log" type="Button" parent="."]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 118.0
+offset_right = 180.0
+offset_bottom = 131.0
+theme_override_styles/normal = SubResource("ground_normal")
+theme_override_styles/hover = SubResource("ground_hover")
+theme_override_styles/pressed = SubResource("ground_pressed")
+text = "LOG"
+
+[node name="EndDay" type="Button" parent="."]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 118.0
+offset_right = 237.0
+offset_bottom = 131.0
+theme_override_styles/normal = SubResource("ground_normal")
+theme_override_styles/hover = SubResource("ground_hover")
+theme_override_styles/pressed = SubResource("ground_pressed")
 text = "END DAY"
 
 [node name="Spores" type="Control" parent="."]

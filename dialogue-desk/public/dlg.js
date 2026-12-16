@@ -4,6 +4,8 @@
 // A file is: header comment lines, then cues. Each cue keeps the comment/blank lines
 // written above it ("pre"), and its body in one of three shapes:
 //   seq    - lines played in order:            Speaker: text   /   text
+//            ...and player choices among them: "- answer" lines, each with its indented reply lines
+//            (Dialogue Manager responses). In the Desk a choice is {choice: [{t, lines}, {t, lines}]}.
 //   random - one option picked at random:      % text   /   %2 text   /   %  + indented lines
 //   raw    - anything else (if/else, jumps...), kept exactly as written
 // Every cue ends with "=> END" when written back.
@@ -26,9 +28,35 @@
   function line(s) { const [sp, t] = splitSpeaker(s.trim()); return {s: sp, t}; }
   function weight(tok) { const w = tok.slice(1); return w === "" ? 1 : Number(w); }
 
+  // Lines in order, with player choices: "- answer" at the cue's level, its reply lines indented under it.
+  // Answers next to each other are one choice. Anything fancier (jumps, conditions) stays raw.
+  function parseChoices(body) {
+    const items = []; let group = null, opt = null;
+    for (const l of body) {
+      if (blank(l)) continue;
+      const s = l.trim();
+      if (!indented(l) && s.startsWith("- ")) {
+        const t = s.slice(2).trim();
+        if (!t || t.includes("=>") || t.includes("[if ")) return null;
+        if (!group) { group = {choice: []}; items.push(group); }
+        opt = {t, lines: []};
+        group.choice.push(opt);
+        continue;
+      }
+      if (SPECIAL.some((p) => s.startsWith(p)) || s.startsWith("%") || s.includes("[if ")) return null;
+      if (indented(l)) { if (!opt) return null; opt.lines.push(line(s)); continue; }
+      group = null; opt = null;
+      items.push(line(s));
+    }
+    return {kind: "seq", lines: items};
+  }
+
   function parseBody(body) {
     body = body.slice();
     while (body.length && blank(body[body.length - 1])) body.pop();
+    const solid = body.filter((l) => !blank(l));
+    if (solid.some((l) => !indented(l) && l.trim().startsWith("- ")) && !solid.some((l) => !indented(l) && l.trim().startsWith("%")))
+      return parseChoices(body);
     if (body.some((l) => SPECIAL.some((p) => l.trim().startsWith(p)) || l.includes("[if "))) return null;
     if (body.filter((l) => !blank(l)).every((l) => !l.trim().startsWith("%") && !indented(l)))
       return {kind: "seq", lines: body.filter((l) => !blank(l)).map(line)};
@@ -93,7 +121,10 @@
       if (c.ended !== false) out.push("=> END");
       return out;
     }
-    if (c.kind === "seq") out.push(...c.lines.map(fmt));
+    if (c.kind === "seq") for (const l of c.lines) {
+      if (!l.choice) { out.push(fmt(l)); continue; }
+      for (const o of l.choice) { out.push("- " + o.t.trim()); out.push(...o.lines.map((x) => "\t" + fmt(x))); }
+    }
     else for (const v of c.variants) {
       if (v.lines.length === 1) out.push(wtok(v.w) + " " + fmt(v.lines[0]));
       else { out.push(wtok(v.w)); out.push(...v.lines.map((l) => "\t" + fmt(l))); }

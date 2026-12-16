@@ -11,7 +11,10 @@
 
 const DIALOGUE = ["visitors", "report", "tutorial", "warnings", "intro"];
 const EXTRA = {"greetings.gd": "Dialogue/greetings.gd", "personality_data.gd": "Scripts/Personality/personality_data.gd"};
-const WRITABLE = new Set([...DIALOGUE.map((f) => f + ".dialogue"), "greetings.gd"]);
+// Which cues have been rewritten for the new lore (the Desk's yellow marks). At the top of the
+// repo, outside the game and the Desk's own folder, so saving it doesn't rebuild the site.
+const ROOT = {"dialogue-progress.json": "dialogue-progress.json"};
+const WRITABLE = new Set([...DIALOGUE.map((f) => f + ".dialogue"), "greetings.gd", ...Object.keys(ROOT)]);
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {"content-type": "application/json", "cache-control": "no-store"}});
 
@@ -23,7 +26,7 @@ export async function onRequest({request, env, params}) {
   const branch = env.GITHUB_BRANCH || "main";
   const dir = (env.GAME_DIR ?? "gamejamfall").replace(/\/+$/, "");
   const full = (rel) => (dir ? dir + "/" : "") + rel;
-  const pathOf = (name) => full(EXTRA[name] || "Dialogue/" + name);
+  const pathOf = (name) => ROOT[name] || full(EXTRA[name] || "Dialogue/" + name);
 
   async function gh(path, init = {}) {
     const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
@@ -50,7 +53,7 @@ export async function onRequest({request, env, params}) {
 
     if (route === "load" && request.method === "GET") {
       const head = await headSha();
-      const names = [...DIALOGUE.map((f) => f + ".dialogue"), ...Object.keys(EXTRA)];
+      const names = [...DIALOGUE.map((f) => f + ".dialogue"), ...Object.keys(EXTRA), ...Object.keys(ROOT)];
       const texts = await Promise.all(names.map((n) => gh(`/contents/${pathOf(n)}?ref=${head}`, {raw: true})));
       return json({head, files: Object.fromEntries(names.map((n, i) => [n, texts[i]]))});
     }

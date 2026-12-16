@@ -9,10 +9,10 @@ Remember: individuals who are infected will day 3 days from the moment of infect
 => END
 
 ~ tip_command
-You can give people jobs on the farm, click on a job to cycle through the list
+Click someone in the house (or their name) to give them a job for tonight.
 GUARD keeps strangers out. GARDEN grows food. FORAGE is a 2-night trip for food and materials.
-RESEARCH works toward a cure. 
-T tests a resident (2 meals) and X exiles them (1 meal).
+RESEARCH works toward a cure.
+Their card can also TEST them (2 meals) or EXILE them (1 meal).
 => END
 
 ~ tip_infected

@@ -40,6 +40,9 @@ var _busy := false   # True while dialogue plays; buttons are locked
 var _admit_text := ""    # The buttons' own labels (raiders swap them for PAY / REFUSE)
 var _deny_text := ""
 var _button_width := 25.0   # Raiders: Pay and Refuse keep the usual button width, centred
+var _buttons_ready := false # The buttons only show once the visitor has finished talking
+const BUTTON_POP_STAGGER := 0.08   # ...then pop up one after another
+const BUTTON_POP_TIME := 0.14
 
 
 func _ready() -> void:
@@ -50,6 +53,7 @@ func _ready() -> void:
 	var row := _admit_button.get_parent() as HBoxContainer
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_button_width = (row.size.x - 2 * row.get_theme_constant("separation")) / 3.0   # One of the usual three
+	_dialogue.choice_look = _test_button               # The player's answers look like the door's buttons
 	_test_button.pressed.connect(_on_test)
 	_test_button.set_meta("no_click", true)          # Plays the test result instead
 	_admit_button.pressed.connect(_on_admit)
@@ -91,6 +95,7 @@ func _arrive() -> void:
 
 func _show_visitor() -> void:
 	_visitor = GameState.visitors[0]
+	_buttons_ready = false
 	_dialogue.text_label.text = ""                      # Drop the last visitor's line
 	_refresh()
 
@@ -99,6 +104,7 @@ func _show_visitor() -> void:
 ## so the dialogue can use {{name}}.
 func _say(kind: String) -> void:
 	_busy = true
+	_buttons_ready = false
 	get_viewport().gui_release_focus()               # Enter / A goes to the text while they talk
 	_refresh()
 	_dialogue.voice = Sfx.VOICES_BY_TONE[_visitor.voice]   # Their own tone of voice
@@ -107,8 +113,25 @@ func _say(kind: String) -> void:
 		cue = "raid_" + kind                         # raid_greet, raid_paid, raid_refused
 	await _dialogue.play(VISITOR_DIALOGUE, cue, [_visitor])
 	_busy = false
+	_buttons_ready = true
 	_refresh()
+	_pop_buttons()
 	focus_default()
+
+
+## Once they've finished talking, the buttons pop up one after another.
+func _pop_buttons() -> void:
+	var shown := [_test_button, _admit_button, _deny_button].filter(func(b): return b.visible)
+	for b: Button in shown:
+		b.modulate.a = 0.0
+	await get_tree().process_frame             # Laid out (raiders change the row): now they can pop
+	for i in shown.size():
+		var b: Button = shown[i]
+		b.pivot_offset = b.size / 2.0
+		b.scale = Vector2(0.6, 0.6)
+		var t := create_tween().set_parallel()
+		t.tween_property(b, "modulate:a", 1.0, BUTTON_POP_TIME).set_delay(i * BUTTON_POP_STAGGER)
+		t.tween_property(b, "scale", Vector2.ONE, BUTTON_POP_TIME).set_delay(i * BUTTON_POP_STAGGER).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Keyboard / gamepad: start on the first button you can press.
@@ -184,6 +207,11 @@ func _refresh() -> void:
 		_admit_button.text = "PAY %d" % _visitor.raid_demand
 		_admit_button.disabled = _busy or GameState.meals < _visitor.raid_demand
 		_deny_button.text = "REFUSE"
+	# Hidden (and locked) until the visitor has finished talking; _pop_buttons brings them in
+	for btn: Button in [_test_button, _admit_button, _deny_button]:
+		if not _buttons_ready:
+			btn.disabled = true
+			btn.modulate.a = 0.0
 
 
 

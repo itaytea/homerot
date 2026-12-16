@@ -431,7 +431,7 @@ There is not enough food to feed everyone. {{count}} resident(s) must go without
 
 ~ collapse
 % {{name}} worked until they collapsed. They need rest.
-% {{name}} are exhausted.
+% {{name}} is exhausted.
 % {{name}} dozed off standing up last night.
 => END
 

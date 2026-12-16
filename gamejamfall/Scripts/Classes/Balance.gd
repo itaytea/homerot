@@ -86,10 +86,10 @@ const RAID_GAP := 6                          # ...but not within this many days 
 const RAID_DEMAND_SHARE := 0.4               # They ask for this share of your food...
 const RAID_DEMAND_MIN := 3                   # ...but at least this many meals...
 const RAID_DEMAND_MAX := 8                   # ...and at most this many
-const RAID_WIN_BASE := 0.45                  # A guard's chance to win, plus...
+const RAID_WIN_BASE := 0.3                   # A guard's chance to win, plus... (was 0.45)
 const RAID_WIN_PER_POINT := 0.12             # ...this per point of guard skill (Social.job_score)
 const RAID_WIN_MIN := 0.1
-const RAID_WIN_MAX := 0.9
+const RAID_WIN_MAX := 0.75                   # Even the best guard can lose (was 0.9)
 const RAID_GOOD_GUARD := 2                   # Guard skill at which beating them gets the "born guard" line
 const RAID_UNGUARDED_MULT := 2               # Refused with nobody on guard: they take this many times their demand
 

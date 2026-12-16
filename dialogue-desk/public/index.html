@@ -15,9 +15,7 @@ body{font-family:Arial,Helvetica,sans-serif;font-size:15px;color:black;backgroun
 .item.err .nm:after{content:" (!)"}
 .item.warn .nm:after{content:" (?)"}
 .item.ed .nm:after{content:" *"}
-.item.few{background:yellow}
-.few-note{background:yellow;display:inline-block;padding:1px 4px}
-.item.new{background:orange}
+.item.todo{background:yellow}
 .dot{display:none}
 .grp{font-weight:bold;margin-top:14px}
 .grp small{display:block;font-weight:normal}
@@ -42,6 +40,9 @@ button{margin:2px}
 .meta input,.meta select{margin-left:4px}
 .raw{width:90%;height:300px;font-family:monospace}
 .removed{color:gray}
+.choice{border:1px dashed black;padding:8px;margin:8px 0}
+.answer{width:60%;font-family:Arial,Helvetica,sans-serif;font-size:15px}
+.opt{margin:6px 0 6px 16px}
 </style>
 </head>
 <body>
@@ -72,11 +73,19 @@ const FILES = {
   intro: {label: "Intro", limit: 80, speak: false, about: "The opening cutscene, one cue per part."},
 };
 const SAMPLE = {name: "Mara", other: "Ian", a: "Ana", b: "Bo", amount: "3", left: "5", total: "4", gardeners: "2", food: "6", projected: "4", plots: "2", materials: "2", nights: "3", length: "4", job: "garden duty", news: "Ronan going hungry", names: "Ana, Bo", count: "2", killer: "Casper", from: "Ian", accuser: "Ana", accused: "Bo", raid_demand: "5", days: "3", target: "Ian", ultimatum_by: "Ana and Bo", ultimatum_target: "Ian"};
+// Player choices (visitors): two short answers the player picks between, each with the visitor's reply
+const ANSWER_LIMIT = 40;
+const hasChoice = (d) => d.kind === "seq" && (d.lines || []).some((l) => l.choice);
+const blankChoice = () => ({choice: [{t: "", lines: [{s: "{{name}}", t: ""}]}, {t: "", lines: [{s: "{{name}}", t: ""}]}]});
 const PARTS = [["greet", "Greet", "What they say when they arrive."], ["tested", "Tested", "After you test them."], ["rejected", "Turned away", "When you turn them away."]];
 const SYNTAX = ["~", "#", "%", "=>", "- ", "if ", "elif ", "else", "do ", "set ", "import "];
 
 const cues = new Map();     // id -> the game's version (from GitHub)
 const drafts = new Map();   // id -> my unsaved version
+// The lore rewrite: every cue is yellow until it has been saved once (or marked "No changes needed").
+const PROGRESS = "dialogue-progress.json";
+let done = new Set();       // cue ids rewritten, from the game's repo
+const doneDraft = new Set();  // cue ids I marked "No changes needed", not saved yet
 let fileMeta = {}, attrs = META.attrs, head = null, loaded = false, saving = false, canWrite = true;
 let tab = "visitors", sel = null, find = "", lastField = null;
 const store = {get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
@@ -120,25 +129,30 @@ function whenFor(d) {
   if (d.name === "refused") return "A Paranoid visitor or resident refuses to be tested (any set).";
   return "";
 }
-// Just added to the game: shown orange so writers can find them. Empty the list once they've been looked at.
-const NEW_CUES = new Set([
-  "report.rumour_few", "report.forager_hurt", "report.food_stolen_bold", "report.green_thumb",
-  "report.raid_beaten", "report.raid_beaten_well", "report.raid_lost", "report.raid_unguarded",
-  "report.ultimatum", "report.ultimatum_met", "report.ultimatum_left",
-  "report.wave_warning", "report.wave_tomorrow", "report.wave_arrived",
-  "visitors.raid_greet", "visitors.raid_paid", "visitors.raid_refused",
-  "warnings.ultimatum",
-]);
-// Night report cues should have at least FEW_VARIANTS different versions, so nights don't repeat.
+// Cues picked at random (every night report cue, and random visitor cues like "refused") should have
+// at least FEW_VARIANTS versions, so they don't repeat. Fewer: "(<5)" beside the name.
 const FEW_VARIANTS = 5;
 function variantCount(d) {
   if (d.kind === "random") return d.variants.length;
   if (d.kind === "seq") return 1;
   return ((d.raw || "").match(/^\s*%/gm) || []).length || 1;   // if/else cues: count every % option
 }
-const isFew = (d) => d.file === "report" && !d.removed && variantCount(d) < FEW_VARIANTS;
+const isFew = (d) => (d.file === "report" || d.kind === "random") && !d.removed && variantCount(d) < FEW_VARIANTS;
+const partIds = (n) => PARTS.map(([p]) => idOf("visitors", `v${n}_${p}`));
+const isDone = (id) => done.has(id) || doneDraft.has(id);
+// Yellow: not rewritten yet. A greeting set is done once all three of its parts are.
+const isTodo = (key) => key.startsWith("set:") ? partIds(Number(key.slice(4))).some((id) => !isDone(id)) : !isDone(key);
+function markDone(ids) { for (const id of ids) if (!done.has(id)) doneDraft.add(id); persist(); render(); }
+function unmarkDone(ids) { for (const id of ids) doneDraft.delete(id); persist(); render(); }
+// "No changes needed" (or undo it), for a cue or set that's still yellow
+function doneBtn(ids) {
+  if (!canWrite) return null;
+  if (ids.every((id) => done.has(id))) return null;
+  if (ids.every((id) => isDone(id))) return h("button", {class: "btn", onclick: () => unmarkDone(ids)}, "Undo \u201cNo changes needed\u201d");
+  return h("button", {class: "btn", onclick: () => markDone(ids)}, "No changes needed");
+}
 function allLines(d) {
-  if (d.kind === "seq") return d.lines || [];
+  if (d.kind === "seq") return (d.lines || []).flatMap((l) => l.choice ? l.choice.flatMap((o) => [{s: "", t: o.t, answer: true}, ...o.lines]) : [l]);
   if (d.kind === "random") return (d.variants || []).flatMap((v) => v.lines);
   return [];
 }
@@ -153,6 +167,11 @@ function check(d) {
   }
   const ls = allLines(d);
   if (!ls.length) out.push({lv: "err", msg: "This cue is empty: the game would show nothing."});
+  if (d.kind === "seq") (d.lines || []).forEach((l, i) => {
+    if (!l.choice) return;
+    if (i === 0 || d.lines[i - 1].choice) out.push({lv: "err", msg: "A player choice needs a line right before it (the line the player answers)."});
+    if (l.choice.length < 2) out.push({lv: "err", msg: "A player choice needs two answers."});
+  });
   if (d.kind === "random") for (const v of d.variants) {
     if (!(Number(v.w) > 0)) out.push({lv: "err", msg: "Every option needs a chance above 0."});
     if (!v.lines.length) out.push({lv: "err", msg: "An option has no lines."});
@@ -167,7 +186,8 @@ function check(d) {
     const bad = SYNTAX.find((s) => st.startsWith(s));
     if (bad) out.push({lv: "err", msg: `Line ${n} starts with “${bad.trim()}”, which the game reads as code. Start it differently.`});
     const shown = t.replace(/\{\{(\w+)\}\}/g, (_, k) => SAMPLE[k] || k);
-    if (shown.length > lim) out.push({lv: "warn", msg: `Line ${n} is long (${shown.length} of about ${lim} characters) and may not fit the box.`});
+    if (l.answer && shown.length > ANSWER_LIMIT) out.push({lv: "warn", msg: `The answer “${t.slice(0, 20)}…” is long (${shown.length} of ${ANSWER_LIMIT} characters). Player answers should be short.`});
+    else if (!l.answer && shown.length > lim) out.push({lv: "warn", msg: `Line ${n} is long (${shown.length} of about ${lim} characters) and may not fit the box.`});
     if (!FILES[d.file].speak && l.s) out.push({lv: "warn", fix: i, msg: `Line ${n} starts with “${l.s}:”, so the game treats “${l.s}” as a speaker's name and hides it.`});
   });
   return out;
@@ -181,6 +201,7 @@ const level = (iss) => iss.some((x) => x.lv === "err") ? "err" : iss.length ? "w
 // ---------- Editing: changes stay in this browser until "Save to game" ----------
 function persist() {
   store.set("dd-drafts", drafts.size ? JSON.stringify({head, drafts: [...drafts.entries()]}) : null);
+  store.set("dd-done", doneDraft.size ? JSON.stringify([...doneDraft]) : null);
 }
 function edit(id, fn) {
   if (!canWrite || !loaded) return;
@@ -226,12 +247,14 @@ async function load() {
     d.conflict = true; d.base = cur ? clone(cur) : null;
   }
   cues.clear(); for (const [k, v] of next) cues.set(k, v);
+  try { done = new Set((JSON.parse(r.files[PROGRESS] || "{}").done) || []); } catch (e) { done = new Set(); }
+  for (const id of [...doneDraft]) if (done.has(id)) doneDraft.delete(id);
   fileMeta = meta; head = r.head; loaded = true;
   persist();
 }
 
 async function saveAll() {
-  if (saving || !drafts.size) return;
+  if (saving || (!drafts.size && !doneDraft.size)) return;
   const bad = [...drafts.values()].filter((d) => !d.removed && check(d).some((x) => x.lv === "err"));
   if (bad.length) { alert("Fix the problems marked (!) first:\n\n" + bad.map((d) => FILES[d.file].label + ": " + nice(d.name)).join("\n")); return; }
   let author = store.get("dd-name");
@@ -242,8 +265,16 @@ async function saveAll() {
     const docs = allDocs(), files = {};
     for (const f of touched) files[f + ".dialogue"] = DLG.serializeFile(f, docs, fileMeta[f], attrs);
     if (touched.includes("visitors")) files["greetings.gd"] = DLG.greetingsScript(docs.filter((d) => d.file === "visitors"), attrs);
+    // Everything saved now counts as rewritten (a whole greeting set at once), plus "No changes needed" marks
+    const nowDone = new Set([...done, ...doneDraft]);
+    for (const [id, d] of drafts) {
+      if (d.removed) continue;
+      for (const x of d.set != null ? partIds(d.set) : [id]) nowDone.add(x);
+    }
+    if (nowDone.size !== done.size) files[PROGRESS] = JSON.stringify({done: [...nowDone].sort()}, null, 1) + "\n";
     const what = [...drafts.values()].map((d) => d.set != null ? "v" + d.set : d.name);
-    const summary = [...new Set(what)].slice(0, 6).join(", ") + (new Set(what).size > 6 ? "…" : "");
+    const summary = what.length ? [...new Set(what)].slice(0, 6).join(", ") + (new Set(what).size > 6 ? "…" : "")
+      : `${doneDraft.size} cue${doneDraft.size === 1 ? "" : "s"} need no changes`;
     try {
       await api("save", {base: head, files, author, summary});
     } catch (e) {
@@ -252,7 +283,7 @@ async function saveAll() {
       status("Someone else saved first. Their changes are loaded; your changes are kept. Press Save again.");
       return;
     }
-    drafts.clear(); persist();
+    drafts.clear(); doneDraft.clear(); persist();
     await load();
     status("Saved to the game");
     render();
@@ -261,8 +292,9 @@ async function saveAll() {
   } finally { saving = false; paintNav(); }
 }
 function discardAll() {
-  if (!drafts.size || !confirm("Throw away all " + drafts.size + " unsaved changes?")) return;
-  drafts.clear(); persist(); render(); status("Changes thrown away");
+  const n = drafts.size + [...doneDraft].filter((id) => !drafts.has(id)).length;
+  if (!n || !confirm("Throw away all " + n + " unsaved changes?")) return;
+  drafts.clear(); doneDraft.clear(); persist(); render(); status("Changes thrown away");
 }
 
 // ---------- Index ----------
@@ -286,11 +318,11 @@ function entries() {
   const inFile = allDocs().filter((d) => d.file === tab).sort((a, b) => a.order - b.order);
   if (tab === "visitors") {
     const ref = doc(idOf("visitors", "refused"));
-    if (ref && matches(doc(ref.file + "." + ref.name))) list.push({grp: "Every visitor"}, {key: "visitors.refused", label: "Refusing a test", iss: check(doc("visitors.refused")), ed: doc("visitors.refused").edited});
+    if (ref && matches(doc(ref.file + "." + ref.name))) list.push({grp: "Every visitor"}, {key: "visitors.refused", label: "Refusing a test", iss: check(doc("visitors.refused")), ed: doc("visitors.refused").edited, few: isFew(doc("visitors.refused")), todo: isTodo("visitors.refused")});
     // Raiders and any other visitor cue that isn't part of a greeting set
     const extra = inFile.filter((d) => d.name !== "refused" && d.set == null && !d.removed && matches(doc(idOf(d.file, d.name))));
     if (extra.length) list.push({grp: "Raiders", sub: "raid_demand = the meals they ask for"});
-    for (const d of extra) { const id = idOf(d.file, d.name), cur = doc(id); list.push({key: id, label: nice(d.name), iss: check(cur), ed: cur.edited}); }
+    for (const d of extra) { const id = idOf(d.file, d.name), cur = doc(id); list.push({key: id, label: nice(d.name), iss: check(cur), ed: cur.edited, few: isFew(cur), todo: isTodo(id)}); }
     const all = sets();
     const lost = all.filter((s) => !attrs.some((a) => a.name === s.attr));
     for (const a of [...attrs, ...(lost.length ? [{name: "No attribute", traits: ["not used by the game"], none: true}] : [])]) {
@@ -298,7 +330,7 @@ function entries() {
       list.push({grp: a.name, sub: a.traits.join(" + "), attr: a.name});
       for (const s of mine) {
         const ed = ["greet", "tested", "rejected"].some((p) => (doc(idOf("visitors", `v${s.n}_${p}`)) || {}).edited);
-        list.push({key: "set:" + s.n, label: `v${s.n}` + (s.note ? ` · ${s.note}` : "") + (s.removed ? " (removed)" : ""), iss: s.removed ? [] : setIssues(s.n), ed: ed || s.removed});
+        list.push({key: "set:" + s.n, label: `v${s.n}` + (s.note ? ` · ${s.note}` : "") + (s.removed ? " (removed)" : ""), iss: s.removed ? [] : setIssues(s.n), ed: ed || s.removed, todo: !s.removed && isTodo("set:" + s.n)});
       }
       if (!find && !a.none) list.push({add: a.name});
     }
@@ -310,7 +342,7 @@ function entries() {
     const ds = inFile.filter((d) => (tab !== "report" || secOf(d) === sec) && matches(doc(idOf(d.file, d.name))));
     if (!ds.length) continue;
     list.push({grp: sec});
-    for (const d of ds) { const cur = doc(idOf(d.file, d.name)); list.push({key: idOf(d.file, d.name), label: nice(d.name), iss: check(cur), ed: cur.edited, few: isFew(cur)}); }
+    for (const d of ds) { const cur = doc(idOf(d.file, d.name)); list.push({key: idOf(d.file, d.name), label: nice(d.name), iss: check(cur), ed: cur.edited, few: isFew(cur), todo: !cur.removed && isTodo(idOf(d.file, d.name))}); }
   }
   return list;
 }
@@ -322,13 +354,13 @@ function paintNav() {
     if (e.grp) { ix.append(h("div", {class: "grp"}, e.grp, e.sub ? h("small", {text: e.sub}) : null)); grp = h("optgroup", {label: e.grp}); pk.append(grp); continue; }
     if (e.add) { ix.append(h("button", {class: "addset", onclick: () => newSet(e.add), disabled: !canWrite}, "+ New greeting set")); continue; }
     const lv = level(e.iss);
-    ix.append(h("button", {class: "item " + (lv || (e.ed ? "ed" : "")) + (e.few ? " few" : "") + (NEW_CUES.has(e.key) ? " new" : ""), title: NEW_CUES.has(e.key) ? "New" : e.few ? "Fewer than " + FEW_VARIANTS + " versions" : null, "aria-current": String(sel === e.key), onclick: () => choose(e.key)},
+    ix.append(h("button", {class: "item " + (lv || (e.ed ? "ed" : "")) + (e.todo ? " todo" : ""), title: e.todo ? "Not rewritten yet" : null, "aria-current": String(sel === e.key), onclick: () => choose(e.key)},
       h("span", {class: "dot " + (lv || (e.ed ? "ed" : "")), title: lv === "err" ? "Has a problem" : lv ? "Has a warning" : e.ed ? "Changed, not in the game yet" : ""}),
-      h("span", {class: "nm", text: e.label})));
+      h("span", {class: "nm", text: e.label + (e.few ? " (<5)" : "")})));
     const o = h("option", {value: e.key, text: (lv === "err" ? "⚠ " : "") + e.label}); if (sel === e.key) o.selected = true; (grp || pk).append(o);
   }
   if (!ix.children.length) ix.append(h("p", {class: "grp", text: find ? "Nothing matches." : ""}));
-  const n = drafts.size;
+  const n = drafts.size + [...doneDraft].filter((id) => !drafts.has(id)).length;
   $("pending").replaceChildren(...(n ? [
     h("p", {}, h("b", {text: String(n)}), ` unsaved change${n === 1 ? "" : "s"}`),
     h("button", {onclick: saveAll, disabled: saving}, saving ? "Saving…" : "Save to game"), " ",
@@ -362,6 +394,28 @@ function lineRow(id, d, path, i, arr) {
   }
   return [h("div", {class: "row nosp"}, ta, tools), cnt];
 }
+// A player choice: two short answers, each with the visitor's reply lines
+function choiceBox(id, d, i) {
+  const upd = (fn) => { edit(id, (x) => fn(x.lines)); };
+  const c = d.lines[i];
+  const box = h("div", {class: "choice"},
+    h("div", {class: "vhead"}, h("b", {text: "Player choice"}), " ",
+      h("button", {title: "Move up", "aria-label": "Move choice up", disabled: i === 0 || !canWrite, onclick: () => { upd((ls) => ls.splice(i - 1, 0, ls.splice(i, 1)[0])); render(); }}, "↑"),
+      h("button", {title: "Move down", "aria-label": "Move choice down", disabled: i === d.lines.length - 1 || !canWrite, onclick: () => { upd((ls) => ls.splice(i + 1, 0, ls.splice(i, 1)[0])); render(); }}, "↓"),
+      h("button", {class: "btn danger", disabled: !canWrite, onclick: () => { upd((ls) => ls.splice(i, 1)); render(); }}, "Remove choice")));
+  c.choice.forEach((o, k) => {
+    const ans = h("input", {class: "answer", value: o.t || "", placeholder: `Answer ${k + 1}`, "aria-label": `Answer ${k + 1}`, disabled: !canWrite});
+    const cnt = h("span", {class: "count"});
+    const paint = () => { cnt.textContent = ` ${ans.value.length} / ${ANSWER_LIMIT}`; };
+    ans.addEventListener("input", () => { paint(); edit(id, (x) => { x.lines[i].choice[k].t = ans.value; }); refreshChecks(); });
+    paint();
+    const opt = h("div", {class: "opt"}, h("div", {}, h("span", {text: `Answer ${k + 1}: `}), ans, cnt));
+    o.lines.forEach((_, j) => opt.append(...lineRow(id, d, (x) => x.lines[i].choice[k].lines, j, o.lines)));
+    opt.append(h("div", {class: "adds"}, h("button", {class: "btn", disabled: !canWrite, onclick: () => { edit(id, (x) => x.lines[i].choice[k].lines.push({s: "{{name}}", t: ""})); render(); }}, "+ Reply line")));
+    box.append(opt);
+  });
+  return box;
+}
 function cueEditor(id) {
   const d = doc(id), speak = FILES[d.file].speak;
   const blank = () => ({s: speak ? "{{name}}" : "", t: ""});
@@ -374,11 +428,12 @@ function cueEditor(id) {
   }
   wrap.append(h("div", {class: "mode", role: "group", "aria-label": "How lines play"},
     h("button", {"aria-pressed": String(d.kind === "seq"), disabled: !canWrite || (d.kind === "random" && d.variants.length > 1), onclick: () => { if (d.kind === "seq") return; edit(id, (x) => { if (x.variants.length === 1) { x.lines = x.variants[0].lines; x.kind = "seq"; delete x.variants; } }); render(); }, title: "Only possible with a single option"}, "All lines, in order"),
-    h("button", {"aria-pressed": String(d.kind === "random"), disabled: !canWrite, onclick: () => { if (d.kind === "random") return; edit(id, (x) => { x.variants = [{w: 1, lines: x.lines}]; x.kind = "random"; delete x.lines; }); render(); }}, "One option at random")));
+    h("button", {"aria-pressed": String(d.kind === "random"), disabled: !canWrite || hasChoice(d), title: hasChoice(d) ? "Not with a player choice in it" : null, onclick: () => { if (d.kind === "random") return; edit(id, (x) => { x.variants = [{w: 1, lines: x.lines}]; x.kind = "random"; delete x.lines; }); render(); }}, "One option at random")));
   if (d.kind === "seq") {
-    d.lines.forEach((_, i) => wrap.append(...lineRow(id, d, (x) => x.lines, i, d.lines)));
+    d.lines.forEach((l, i) => wrap.append(...(l.choice ? [choiceBox(id, d, i)] : lineRow(id, d, (x) => x.lines, i, d.lines))));
     if (!d.lines.length) wrap.append(h("p", {class: "empty", text: "No lines yet."}));
-    wrap.append(h("div", {class: "adds"}, h("button", {class: "btn", disabled: !canWrite, onclick: () => { edit(id, (x) => x.lines.push(blank())); render(); }}, "+ Add a line")));
+    wrap.append(h("div", {class: "adds"}, h("button", {class: "btn", disabled: !canWrite, onclick: () => { edit(id, (x) => x.lines.push(blank())); render(); }}, "+ Add a line"),
+      d.file === "visitors" ? h("button", {class: "btn", disabled: !canWrite || !d.lines.length, title: "The player picks one of two short answers to the line above", onclick: () => { edit(id, (x) => x.lines.push(blankChoice())); render(); }}, "+ Add a player choice") : null));
     return wrap;
   }
   const tot = d.variants.reduce((s, v) => s + (Number(v.w) > 0 ? Number(v.w) : 0), 0) || 1;
@@ -416,7 +471,15 @@ function stage(ids, visitorName) {
       const d = doc(id); if (!d) continue;
       const ls = pickLines(d);
       if (!ls.length) box.append(h("div", {class: "gbox"}, h("span", {class: "who", text: "(empty)"})));
-      for (const l of ls) box.append(h("div", {class: "gbox"}, l.s && FILES[d.file].speak ? h("span", {class: "who", text: fill(l.s)}) : null, fill(l.t) || "…"));
+      for (const l of ls) {
+        if (l.choice) {
+          const pick = l.choice[Math.floor(Math.random() * l.choice.length)];
+          box.append(h("div", {class: "gbox"}, ...l.choice.map((o) => h("div", {}, (o === pick ? "▸ " : "  ") + (fill(o.t) || "…")))));
+          for (const r of pick.lines) box.append(h("div", {class: "gbox"}, r.s ? h("span", {class: "who", text: fill(r.s)}) : null, fill(r.t) || "…"));
+          continue;
+        }
+        box.append(h("div", {class: "gbox"}, l.s && FILES[d.file].speak ? h("span", {class: "who", text: fill(l.s)}) : null, fill(l.t) || "…"));
+      }
     }
   };
   paint();
@@ -463,8 +526,8 @@ function cuePage(id) {
   checkIds = [id];
   checkSlot = h("div", {});
   const page = h("article", {},
-    h("div", {class: "head"}, h("h2", {text: d.name === "refused" ? "Refusing a test" : nice(d.name)}), isFew(d) ? h("p", {}, h("span", {class: "few-note", text: `${variantCount(d)} of ${FEW_VARIANTS} versions`})) : null, valuesBar(varsFor(d)),
-      h("div", {class: "meta"}, undoSlot = h("span", {}))),
+    h("div", {class: "head"}, h("h2", {text: d.name === "refused" ? "Refusing a test" : nice(d.name)}), isFew(d) ? h("p", {text: `(<5) ${variantCount(d)} of ${FEW_VARIANTS} versions`}) : null, valuesBar(varsFor(d)),
+      h("div", {class: "meta"}, undoSlot = h("span", {}), doneBtn([id]))),
     checkSlot, stage([id]), h("div", {class: "part"}, cueEditor(id)));
   refreshChecks();
   return page;
@@ -481,7 +544,7 @@ function setPage(n) {
   const page = h("article", {class: g.removed ? "removed" : ""},
     h("div", {class: "head"}, h("h2", {text: `Greeting set v${n}`}),
       valuesBar(["name"]),
-      h("div", {class: "meta"}, h("label", {}, "Note", note), h("label", {}, "Attribute", attr), undoSlot = h("span", {}), rm)),
+      h("div", {class: "meta"}, h("label", {}, "Note", note), h("label", {}, "Attribute", attr), undoSlot = h("span", {}), rm, g.removed ? null : doneBtn(partIds(n)))),
     g.removed ? h("div", {class: "banner", text: "Removed"}) : null,
     checkSlot, stage(ids, "Casper"));
   for (const [p, label, help] of PARTS) {
@@ -542,8 +605,9 @@ async function start() {
   try {
     const saved = JSON.parse(store.get("dd-drafts") || "null");
     if (saved && saved.drafts) for (const [k, v] of saved.drafts) drafts.set(k, v);
+    for (const id of JSON.parse(store.get("dd-done") || "[]")) doneDraft.add(id);
     await load();
-    status(drafts.size ? "You have unsaved changes" : "Up to date");
+    status(drafts.size || doneDraft.size ? "You have unsaved changes" : "Up to date");
     render();
   } catch (e) { if (e.message !== "password") { status("Couldn't load: " + e.message); } return; }
   clearInterval(polling);
