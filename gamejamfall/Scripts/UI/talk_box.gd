@@ -5,8 +5,9 @@ extends Node
 ## own manner (a hint at their honesty). Your answers appear beside them, over the room.
 ## Asking what they've seen, or how you seem, uses up one of the week's talks
 ## (Balance.TALKS_PER_DAY); "Never mind" is free.
-## "Shoot." also costs a talk. The box keeps their name, the text goes to "...", the hand and
-## the gun come up over everything, and one prompt waits in the middle: "Shoot". Click it: the death sound, a white flash, and when it fades only their body
+## "Shoot." also costs a talk. The box keeps their name, the hand and the gun come up over
+## everything (the prompt included), they say one thing by their personality ("gunpoint"),
+## and one prompt waits in the middle: "Shoot". Click it: the death sound, a white flash, and when it fades only their body
 ## is left, a censor block where the head was. It stays in the room until you summon someone
 ## else or the week ends. talk() returns "shot" (Command tells GameState), otherwise "".
 ## What they say comes from Rot.talk_news / Rot.talk_about_you; the lines are in
@@ -25,6 +26,7 @@ const FLASH_IN := 0.08                          # Seconds to white...
 const FLASH_HOLD := 0.7                         # ...held...
 const FLASH_OUT := 1.4                          # ...then back to the room
 const GUN_RISE := 0.3
+const GUNPOINT_TYPE_SPEED := 30.0               # Letters a second for what they say at gunpoint
 const CHOICES := Rect2(142, 30, 95, 59)        # The answers, beside them: bottom-aligned, over the room
 const FADE := 0.25
 
@@ -54,13 +56,13 @@ func talk(r: Resident) -> String:
 	portrait.modulate.a = 0.0
 	portrait.show()
 	await _fade(portrait, 1.0)
-	var opening := {"name": r.name, "trait": r.trait_name, "talks": GameState.talks_left}
+	var opening := {"name": r.name, "trait": r.trait_name, "attribute": r.attributes[0] if not r.attributes.is_empty() else "", "talks": GameState.talks_left}
 	await dialogue.play(TALK, "talk_open", [opening])
 	var asked := _last_answer()
 	var result := ""
 	if asked == ASK_SHOOT:
 		GameState.spend_talk()
-		await _shoot()
+		await _shoot(opening)
 		result = "shot"                            # What's left of them stays in the room
 	else:
 		var about := "news" if asked == ASK_NEWS else ("you" if asked == ASK_YOU else "")
@@ -84,10 +86,13 @@ func talk(r: Resident) -> String:
 
 ## Their name and "..." in the box, the gun comes up, one prompt. Then the shot: death sound,
 ## white, and the body.
-func _shoot() -> void:
+func _shoot(opening: Dictionary) -> void:
 	shot_started.emit()
-	dialogue.text_label.text = "..."
-	dialogue.text_label.visible_characters = -1
+	var line: DialogueLine = await DialogueManager.get_next_dialogue_line(TALK, "gunpoint", [opening])
+	var said := line.text if line else "..."
+	dialogue.text_label.text = said
+	dialogue.text_label.visible_ratio = 0.0
+	create_tween().tween_property(dialogue.text_label, "visible_ratio", 1.0, said.length() / GUNPOINT_TYPE_SPEED)
 	gun.position.y = 30.0
 	gun.modulate.a = 0.0
 	gun.show()
@@ -100,6 +105,7 @@ func _shoot() -> void:
 		shoot_prompt.grab_focus()
 	await shoot_prompt.pressed
 	shoot_prompt.hide()
+	dialogue.text_label.visible_ratio = 1.0
 	Sfx.play("death")
 	flash.color.a = 0.0
 	flash.show()

@@ -211,7 +211,7 @@
    "{{name}} scrubbed their hands until morning"
   ],
   "report.ration_needed": [
-   "There is not enough food to feed everyone. {{count}} resident(s) must go without."
+   "There isn't enough food for everyone. {{count}} of you must go without."
   ],
   "report.bed_built": [
    "{{name}} spent the night hammering and sawing. The farm now has an extra bed!",
@@ -529,19 +529,60 @@
    "{{name}} looked at the crack for a long time. Then they smiled at you."
   ],
   "talk.talk_open": [
-   "% {{name}}: Make it quick. I've got things to do.",
-   "% {{name}}: What do you need. I'm listening.",
-   "% {{name}}: You came to the right person.",
-   "% {{name}}: Oh, it's you. Good. I was hoping you'd stop by.",
-   "% {{name}}: Anything you need. Really, anything.",
-   "% {{name}}: You look tired. Sit, sit. What can I do.",
-   "% {{name}}: Keep your voice down. People listen.",
-   "% {{name}}: I was hoping you'd come. Something's not right around here.",
-   "% {{name}}: Did you hear that just now? No. Never mind. What is it.",
+   "% {{name}}: Did anyone see you come for me?",
+   "% {{name}}: Shut the door first. Then ask.",
+   "% {{name}}: Oh, good. I have so much to tell you.",
+   "% {{name}}: You heard about the kitchen. No? Sit down.",
+   "% {{name}}: Whatever they said I took, I didn't.",
+   "% {{name}}: I was just on my way to see you, actually.",
+   "% {{name}}: Is this about the pantry?",
+   "% {{name}}: I can't stay long. I left my things out.",
+   "% {{name}}: You called for me.",
+   "% {{name}}: I was working. What is it.",
+   "% {{name}}: If this is about the fight, they started it.",
+   "% {{name}}: Finally. I've waited all week to talk to you.",
+   "% {{name}}: There's a passage in the old books you should see. Sorry. You first.",
+   "% {{name}}: Oh. Me? Yes. Sorry. Yes.",
+   "% {{name}}: I was hoping you'd call. I have an idea that helps us both.",
+   "% {{name}}: You look like someone who could use a favor.",
+   "% {{name}}: There you are. The house is warmer when you walk through it.",
+   "% {{name}}: You remembered my name. Of course you did.",
+   "% {{name}}: Good. I've been thinking about how we do things here.",
+   "% {{name}}: We need to talk about the others.",
+   "% {{name}}: The back fence is loose. Thought you should know. What is it.",
+   "% {{name}}: I keep my eyes open. Ask.",
+   "% {{name}}: Anything you need. I'll get it done.",
+   "% {{name}}: Put me to work. Please.",
    "- Seen anything odd?",
    "- How do I seem to you?",
    "- Shoot.",
    "- Never mind."
+  ],
+  "talk.gunpoint": [
+   "% {{name}}: I knew it. I knew it would be you.",
+   "% {{name}}: Who told you? Tell me who told you.",
+   "% {{name}}: Whatever they said about me, it isn't true. Ask anyone.",
+   "% {{name}}: Wait. I can tell you things. I know things.",
+   "% {{name}}: Take it back. Take all of it back. Please.",
+   "% {{name}}: I'll go. I'll go tonight. You'll never see me again.",
+   "% {{name}}: There's food under my bed. It's yours. All of it.",
+   "% {{name}}: I was saving it for us. For all of us.",
+   "% {{name}}: Go on, then.",
+   "% {{name}}: I never asked you for anything.",
+   "% {{name}}: Do it, then. Do it.",
+   "% {{name}}: You think this makes you strong?",
+   "% {{name}}: Please. I can still finish the passage.",
+   "% {{name}}: This isn't in the book. This isn't how it goes.",
+   "% {{name}}: Wait. Think about what I'm worth to you.",
+   "% {{name}}: We can still come to an arrangement.",
+   "% {{name}}: Hey. It's me. Look at me.",
+   "% {{name}}: You don't want to do this. I know you.",
+   "% {{name}}: They'll all know what you are after this.",
+   "% {{name}}: This isn't what we came here for.",
+   "% {{name}}: Put it down. Slowly.",
+   "% {{name}}: I can get you out of here. Tonight. I know the way.",
+   "% {{name}}: Whatever I did, I'll fix it. I'll fix it.",
+   "% {{name}}: I did everything you asked."
   ],
   "talk.news_sign": [
    "% {{name}}: {{other}} doesn't sleep. I hear them up all night.",
@@ -756,9 +797,6 @@
    "The residents gathered around {{killer}} and {{name}}",
    "{{killer}} threw a punch, immeadiatly knocking {{name}} down"
   ],
-  "report.ration_needed": [
-   "There is not enough food to feed everyone. {{count}} resident(s) must go without."
-  ],
   "report.bed_built": [
    "{{name}} spent the night hammering and sawing. The farm now has an extra bed!",
    "Working through the night, {{name}} managed to construct a new bed using the scavenged materials.",
@@ -777,6 +815,12 @@
   ],
   "report.claim_intelligent": [
    "{{name}} doesn't trust {{other}}. \"They just think they're soooo smart\""
+  ],
+  "report.suspect_sick": [
+   "{{name}} thinks something has gotten into {{other}}.",
+   "{{name}} won't sit near {{other}} anymore. \"I can just tell something is wrong.\"",
+   "{{name}} pulled you aside. Something's off about {{other}}, they say.",
+   "{{name}} says {{other}} isn't themselves anymore."
   ],
   "report.faction": [
    "{{name}} have been talking about you to people. The resident seem wary of you."
@@ -857,9 +901,6 @@
    "{{name}} asked not to share a room with {{other}} again.",
    "{{name}} slept downstairs rather than next to {{other}}.",
    "{{name}} and {{other}} argued about the window until three in the morning."
-  ],
-  "talk.talk_open": [
-   "% {{name}}: Make it quick. I've got things to do."
   ],
   "tutorial.tip_door": [
    "Some mornings, seekers come to your door asking to join. You can admit or deny them from the farm",

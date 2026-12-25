@@ -93,7 +93,7 @@ func _choose_unfed() -> void:
 	for child in _ration_list.get_children():
 		_ration_list.remove_child(child)
 		child.queue_free()
-	for r in GameState.present_residents():
+	for r in [GameState.player] + GameState.present_residents():   # You can go without too
 		_ration_list.add_child(_ration_row(r))
 	_fit_ration(_ration_list.get_child_count())
 	_refresh_ration()
@@ -124,8 +124,8 @@ func _fit_ration(rows: int) -> void:
 	_ration.position.y = roundi((get_viewport_rect().size.y - _ration.size.y) / 2.0)
 
 
-## One toggle button per resident, looking just like a row of the folder at the door:
-## name, what the player knows about their infection, and what they're doing tonight.
+## One toggle button per person (you first): head, name, how hungry they are (out of
+## Balance.HUNGER_DEATH; three and they starve), and what they did this week.
 func _ration_row(r: Resident) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
@@ -137,7 +137,7 @@ func _ration_row(r: Resident) -> Button:
 		b.add_theme_stylebox_override(s, plain)
 	for s in ["hover", "hover_pressed"]:
 		b.add_theme_stylebox_override(s, lit)
-	b.add_child(ResidentRows.roster_columns(r, _tonight_text(r)))
+	b.add_child(ResidentRows.columns_with_head(r, [r.name, "Hungry %d/%d" % [r.hunger, Balance.HUNGER_DEATH], _tonight_text(r)]))
 	_color_row(b, r)
 	b.toggled.connect(_on_ration_toggled.bind(r, b))
 	return b
@@ -146,8 +146,8 @@ func _ration_row(r: Resident) -> Button:
 ## Tonight's task. Anyone who came home from a trip tonight is shown as just back
 ## (return_home() already set them to Idle).
 func _tonight_text(r: Resident) -> String:
-	if r.hunger > 0:
-		return "Hungry %d/%d" % [r.hunger, Balance.HUNGER_DEATH]
+	if r.is_player:
+		return ""
 	for e in GameState.events:
 		if e.get("name", "") == r.name:
 			if e.type == "forager_returned": return "Back from road"
@@ -156,9 +156,15 @@ func _tonight_text(r: Resident) -> String:
 	return TASK_NAMES.get(r.task, "Idle")
 
 
-## Chosen rows turn red; otherwise the status column keeps its infection colour.
+## Chosen rows turn red; the hunger column is red too once one more week without would kill them.
 func _color_row(b: Button, r: Resident) -> void:
-	ResidentRows.color_row(b.get_child(0), r, COLOR_CHOSEN if r in _unfed else null)
+	var cols := b.get_child(0)
+	var labels := cols.get_children().filter(func(n): return n is Label)
+	for i in labels.size():
+		var c := ResidentRows.COLOR_TEXT
+		if r in _unfed or (i == 1 and r.hunger >= Balance.HUNGER_DEATH - 1):
+			c = COLOR_CHOSEN
+		labels[i].add_theme_color_override("font_color", c)
 
 
 func _on_ration_toggled(on: bool, r: Resident, b: Button) -> void:

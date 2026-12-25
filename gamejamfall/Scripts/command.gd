@@ -100,16 +100,10 @@ func _on_summon(r: Resident) -> void:
 		focus_default()
 
 
-## The gun (the hand comes up over everything, the bar included), the "Shoot" prompt (middle of
-## the screen) and the white flash (over everything). All hidden until you choose to shoot.
+## The "Shoot" prompt (middle of the screen), the gun in front of it and of everything else
+## (clicks go through it to the prompt), and the white flash over all of it. All hidden until
+## you choose to shoot.
 func _build_shot() -> void:
-	var gun := TextureRect.new()
-	gun.texture = GUN_TEX
-	gun.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(gun)
-	gun.position = Vector2.ZERO
-	gun.size = Vector2(240, 135)
-	gun.hide()
 	var prompt := Button.new()
 	prompt.text = "Shoot"
 	prompt.focus_mode = Control.FOCUS_ALL
@@ -117,6 +111,13 @@ func _build_shot() -> void:
 	prompt.position = ((Vector2(240, 135) - SHOOT_SIZE) / 2.0).round()
 	prompt.size = SHOOT_SIZE
 	prompt.hide()
+	var gun := TextureRect.new()
+	gun.texture = GUN_TEX
+	gun.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(gun)
+	gun.position = Vector2.ZERO
+	gun.size = Vector2(240, 135)
+	gun.hide()
 	var flash := ColorRect.new()
 	flash.color = Color(1, 1, 1, 0)
 	flash.mouse_filter = Control.MOUSE_FILTER_STOP     # Nothing to click while it's white

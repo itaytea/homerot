@@ -292,7 +292,7 @@ Whatever was in your people is gone. You are sure of it, the way you were sure o
 => END
 
 ~ ration_needed
-There is not enough food to feed everyone. {{count}} resident(s) must go without.
+There isn't enough food for everyone. {{count}} of you must go without.
 => END
 
 ~ bed_built

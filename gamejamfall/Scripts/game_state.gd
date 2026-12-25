@@ -365,14 +365,15 @@ func _resolve_night() -> void:
 				r.back_today = true
 				_event("forager_returned", {"name": r.name, "amount": new_meals, "food": meals})
 
-	# 4. Eating. You eat first. If what's left can't feed every resident, pause here: the
-	#    night report asks who goes without, then calls resolve_ration(), which finishes the night.
-	var mouths := present_residents().size()
-	var can_feed := maxi(meals - Balance.MEALS_PER_PERSON, 0) / Balance.MEALS_PER_PERSON
+	# 4. Eating. If there isn't enough for everyone (you included), pause here: the report
+	#    asks who goes without (you can pick yourself), then calls resolve_ration(), which
+	#    finishes the night. With nothing at all, nobody eats and there's nothing to pick.
+	var mouths := present_residents().size() + 1
+	var can_feed := meals / Balance.MEALS_PER_PERSON
 	if can_feed < mouths:
 		if can_feed == 0:
-			if mouths > 0: _event("no_food")
-			_finish_night(present_residents())
+			_event("no_food")
+			_finish_night(present_residents() + [player])
 			return
 		ration_short = mouths - can_feed
 		awaiting_ration = true
@@ -391,10 +392,10 @@ func resolve_ration(unfed: Array) -> void:
 func _finish_night(unfed: Array) -> void:
 	# 4. Eating (continued): someone may give up their meal for one of the unfed (a friend
 	#    likeliest). Everyone fed eats, you included. The unfed get hungrier.
-	unfed = Social.share_meals(unfed)
-	var you_eat := meals >= Balance.MEALS_PER_PERSON
-	var fed := present_residents().filter(func(r): return not r in unfed).size()
-	var eaten := mini((fed + 1) * Balance.MEALS_PER_PERSON, meals)
+	var you_eat := not player in unfed and meals >= Balance.MEALS_PER_PERSON
+	unfed = Social.share_meals(unfed.filter(func(r): return not r.is_player))
+	var fed := present_residents().filter(func(r): return not r in unfed).size() + (1 if you_eat else 0)
+	var eaten := mini(fed * Balance.MEALS_PER_PERSON, meals)
 	meals -= eaten
 	if eaten > 0:
 		_event("eaten", {"amount": eaten, "left": meals})

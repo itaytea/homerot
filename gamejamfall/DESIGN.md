@@ -14,8 +14,10 @@ day and night.
 Each week, in a room of the house. Along the bottom: the folder, the middle box (the week,
 food, talks, warnings; or a conversation), LOG and END WEEK.
 
-- **Rooms** (folder, HOUSE): who sleeps with whom. Click two beds to swap.
-- **Jobs** (folder, JOBS): who works beside whom.
+- **The folder:** WEEK, TALKS and MEALS (now > after this week) along the top, everyone with
+  a Summon button and their job below, the rooms at the bottom.
+- **Rooms:** who sleeps with whom. Click two beds to swap.
+- **Jobs:** who works beside whom.
   - **GARDEN:** food.
   - **STUDY:** works toward the rite and reveals signs.
   - **FORAGE:** away for 2 weeks, brings 3–4 meals.
@@ -25,8 +27,8 @@ food, talks, warnings; or a conversation), LOG and END WEEK.
   conversation plays in the middle box, and your answers appear beside them.
   - "Seen anything odd?"
   - "How do I seem to you?"
-  - "Shoot." Their name stays on the tab, the text goes to "...", the hand and gun come up
-    over everything, one prompt: "Shoot". A white flash, and only
+  - "Shoot." Their name stays on the tab, the hand and gun come up over everything, they say
+    one line by their personality, and one prompt waits: "Shoot". A white flash, and only
     their body is left, a censor block where the head was, until you summon someone else or
     the week ends.
 
@@ -46,8 +48,7 @@ Each mass, the report:
 - **Who notices.** A roommate sees every sign. Coworkers only see the job signs (the other
   three happen at night).
 - **You only see your roommate.** The report shows what whoever slept beside you showed, and
-  the folder repeats it during the week (someone moved in shows nothing until they've slept
-  there). Nobody else shows anything you can see:
+  that's all you see. Nobody else shows anything you can see:
   everyone else's signs come only from "Seen anything odd?". Witnesses know the true signs
   they saw, and their honesty bends what they say.
 - **Food.** If there isn't enough, you choose who goes without. Three hungry weeks in total
@@ -77,16 +78,17 @@ Each mass, the report:
     then red and shaking). Job fatigue is lighter than the main game: from the 7th week on
     the same job, at most 1.5 stress a week.
   - Night events: theft and stashes, fights (sometimes deadly, and the killer catches it from
-    a possessed victim), claims about each other's character, suspicions, factions,
+    a possessed victim), claims about each other's character (never about possession), factions,
     lectures, rivalries, collapses, slipping away, comfort, sharing meals, late-night talks,
     rumours, grief, ultimatums, refusing work when trust is low. F1 shows everything hidden.
-- **Honesty (from personality, no dice):**
-  - **selfish** (anyone with the Selfish trait): frames their enemies with a sign nothing
-    explains; honest about everyone else, and about you.
-  - **pleaser** (Social, not Selfish): always says you look fine, and never tells you what
-    they saw on a friend; honest about everyone else.
-  - **paranoid** (everyone else): tells the truth when they saw something; when they didn't,
-    names a sign on someone they've never shared a room or a job with.
+- **Honesty (set by the first attribute, the one that picks their greeting; no dice):**
+  - **selfish** (Thief, Schemer, Hoarder, Lone wolf): frames their enemies with a sign
+    nothing explains; honest about everyone else, and about you.
+  - **pleaser** (Charmer, Team player, Gossip, Nerd): always says you look fine, and never
+    tells you what they saw on a friend; honest about everyone else.
+  - **paranoid** (Paranoid, Ideologue, Survivalist, Hothead): tells the truth when they saw
+    something; when they didn't, names a sign on someone they've never shared a room or a
+    job with.
   - Everyone sees you, so anyone can say how you seem.
 - **Food:** 3 plots at 2 meals each feed exactly a full house. Every lost pair of hands
   costs food or the rite. Foraging is the only way ahead.
@@ -131,7 +133,7 @@ personalities on):
 | `Scripts/Personality/personality_data.gd` | Personality numbers and charts |
 | `Scripts/Personality/pressures.gd` | Job fatigue |
 | `Scripts/command.gd`, `Scenes/Command.tscn` | The week's screen |
-| `Scripts/UI/folder_panel.gd` | The folder: HOUSE (rooms, summon, signs) and JOBS |
+| `Scripts/UI/folder_panel.gd` | The folder: week, talks, meals; summon and jobs; rooms |
 | `Scripts/UI/talk_box.gd` | Conversations (in the middle box) |
 | `Scripts/end_screen.gd` | The reckoning |
 | `Dialogue/report.dialogue`, `Dialogue/talk.dialogue` | The words |

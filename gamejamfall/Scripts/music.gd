@@ -1,46 +1,43 @@
 extends Node
-## Autoload "Music": the layered soundtrack. All seven stems play together in
+## Autoload "Music": the layered soundtrack. All eight stems play together in
 ## sync (one AudioStreamSynchronized) and loop forever; layers fade in and out
-## with the game. Stems are 96 bars at 100 bpm, so they always line up.
+## with the game. Stems are 96 seconds (40 bars at 100 bpm), so they always line up.
 ##
-## Rules (checked "when morning rises", i.e. the first morning screen of each day,
-## and again when night falls):
-## - bass pad: always, even after losing
-## - high pad: always, until you lose (it's the last layer to go)
-## - drums: mornings only, if 1 or fewer people are infected
-## - bass loop: mornings only, if 1 or fewer people are infected
-## - guitar: mornings only, if there's more food than mouths (residents + you)
-## - glitter: mornings only, if fewer than half the farm is infected
-## - swells: day and night; after night SWELLS_SAFE_NIGHTS they stop if half or
-##   more of the farm is infected or there's less food than mouths
-## - winning brings every layer in
-## - the intro cutscene is the only time it's just bass loop + swells (play_intro)
+## Each stem's file name in the OST says where it plays:
+## - motif, swells: always (menu, intro, every week and mass, game over, winning)
+## - swansong: the menu and the intro only (play_intro)
+## - drums, bass, guitar: days (the house) without dread
+## - piano: nights (the mass report) without dread
+## - synth: days and nights without dread
+## "Without dread": GameState.dread() is below DREAD_QUIET (it rises after the first death
+## and as the twentieth mass closes in). Checked whenever the stage changes.
+## Losing leaves only the "always" layers; winning brings every game layer in.
 
 const STEMS := [
-	["bass_pad", "res://Music/ogg/bass_pad.ogg"],
-	["high_pad", "res://Music/ogg/high_pad.ogg"],
+	["motif", "res://Music/ogg/motif.ogg"],
 	["swells", "res://Music/ogg/swells.ogg"],
+	["swansong", "res://Music/ogg/swansong.ogg"],
 	["drums", "res://Music/ogg/drums.ogg"],
-	["bass_loop", "res://Music/ogg/bass_loop.ogg"],
+	["bass", "res://Music/ogg/bass.ogg"],
 	["guitar", "res://Music/ogg/guitar.ogg"],
-	["glitter", "res://Music/ogg/glitter.ogg"],
+	["piano", "res://Music/ogg/piano.ogg"],
+	["synth", "res://Music/ogg/synth.ogg"],
 ]
+const ALWAYS := ["motif", "swells"]
+const INTRO := ["swansong"]                       # Menu and intro, with ALWAYS
+const DAY := ["drums", "bass", "guitar"]          # Days without dread
+const NIGHT := ["piano"]                          # Nights without dread
+const DAY_AND_NIGHT := ["synth"]                  # Both, without dread
+const DREAD_QUIET := 0.15                         # Below this much dread, the "without dread" layers play
 const MUSIC_VOLUME_DB := -6.0          # Overall music volume
 const FADE_SECONDS := 4.8              # Two bars at 100 bpm
-const SWELLS_SAFE_NIGHTS := 10         # Swells can't drop out before this night
-## false: "infected" means people the player KNOWS are infected (shown as Infected).
-## true: it counts hidden infections too, so the music would hint at them.
-const USE_HIDDEN_INFECTIONS := false
-
 const SILENT_DB := -60.0
-const INTRO_STEMS := ["bass_pad", "swells"]   # The intro's two layers
 
 var _player := AudioStreamPlayer.new()
 var _sync := AudioStreamSynchronized.new()
 var _index := {}          # stem name -> index in the synchronized stream
 var _level := {}          # stem name -> current loudness, 0..1
 var _tweens := {}
-var _night := true        # So the very first screen of a run counts as morning rising
 
 
 func _ready() -> void:
@@ -62,82 +59,30 @@ func _ready() -> void:
 	GameState.game_won.connect(_on_game_won)
 
 
-## Called by the intro cutscene: only the bass loop and swells. Everything else
-## stays silent; night 1 (the first stage) then brings the pads in and drops the bass.
+## The menu and the intro: swansong and the "always" layers, nothing else.
 func play_intro() -> void:
-	for stem in _index:
-		_fade(stem, stem in INTRO_STEMS)
+	_play(ALWAYS + INTRO)
 
 
 func _on_stage_changed(stage: int) -> void:
-	if stage == GameState.Stage.CONSEQUENCES:
-		_nightfall()
-	elif _night:              # Admission or Command, first one of the day
-		_morning_rises()
-
-
-func _morning_rises() -> void:
-	_night = false
-	var infected := _infected_count()
-	_fade("bass_pad", true)
-	_fade("high_pad", true)
-	_fade("drums", infected <= 1)
-	_fade("bass_loop", infected <= 1)
-	_fade("guitar", GameState.meals > _mouths())
-	_fade("glitter", _infected_ratio() < 0.5)
-	_fade("swells", _swells_on())
-
-
-func _nightfall() -> void:
-	_night = true
-	for stem in ["drums", "bass_loop", "guitar", "glitter"]:
-		_fade(stem, false)
-	_fade("bass_pad", true)
-	_fade("high_pad", true)
-	_fade("swells", _swells_on())
+	var on: Array = ALWAYS.duplicate()
+	if GameState.dread() < DREAD_QUIET:
+		on += DAY_AND_NIGHT + (NIGHT if stage == GameState.Stage.CONSEQUENCES else DAY)
+	_play(on)
 
 
 func _on_game_over(_reason: String, _days: int) -> void:
-	_night = true
-	for stem in ["swells", "drums", "bass_loop", "guitar", "glitter"]:
-		_fade(stem, false)
-	_fade("high_pad", false, FADE_SECONDS)    # Last to go: starts fading after the others
-	_fade("bass_pad", true)
+	_play(ALWAYS)
 
 
 func _on_game_won(_day: int) -> void:
-	_night = true
+	_play(ALWAYS + DAY + NIGHT + DAY_AND_NIGHT)
+
+
+## Fade these stems in and every other one out.
+func _play(on: Array) -> void:
 	for stem in _index:
-		_fade(stem, true)
-
-
-# ---------------------------------------------------------------- Farm checks
-
-func _farm() -> Array:
-	return GameState.present_residents()
-
-
-func _infected_count() -> int:
-	if USE_HIDDEN_INFECTIONS:
-		return _farm().filter(func(r): return r.is_infected).size()
-	return _farm().filter(func(r): return r.known_status == Resident.Status.POSITIVE).size()
-
-
-func _infected_ratio() -> float:
-	var people := _farm().size()
-	return 0.0 if people == 0 else float(_infected_count()) / people
-
-
-
-
-func _mouths() -> int:
-	return _farm().size() + 1     # Residents at home, plus you
-
-
-func _swells_on() -> bool:
-	if GameState.day <= SWELLS_SAFE_NIGHTS:
-		return true
-	return not (_infected_ratio() >= 0.5 or GameState.meals < _mouths())
+		_fade(stem, stem in on)
 
 
 # ---------------------------------------------------------------- Fading

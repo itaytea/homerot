@@ -1,26 +1,92 @@
 # Conversations on the Command screen (TALK on someone's card). See Scripts/UI/talk_box.gd.
 # Values: {{name}} (who you're talking to), trait (their honesty: selfish, pleaser, paranoid),
+# attribute (their first personality attribute: talk_open greets by it; the last branch is Team player),
 # and for answers: {{other}} (who they're talking about), symptom, {{mate}} (their roommate).
-# Their manner should hint at their honesty without naming it.
+# Their manner should hint at who they are without naming it.
 # The answers must match ASK_NEWS, ASK_YOU and ASK_SHOOT in talk_box.gd.
 
 ~ talk_open
-if trait == "selfish"
-	% {{name}}: Make it quick. I've got things to do.
-	% {{name}}: What do you need. I'm listening.
-	% {{name}}: You came to the right person.
-elif trait == "pleaser"
-	% {{name}}: Oh, it's you. Good. I was hoping you'd stop by.
-	% {{name}}: Anything you need. Really, anything.
-	% {{name}}: You look tired. Sit, sit. What can I do.
+if attribute == "Paranoid"
+	% {{name}}: Did anyone see you come for me?
+	% {{name}}: Shut the door first. Then ask.
+elif attribute == "Gossip"
+	% {{name}}: Oh, good. I have so much to tell you.
+	% {{name}}: You heard about the kitchen. No? Sit down.
+elif attribute == "Thief"
+	% {{name}}: Whatever they said I took, I didn't.
+	% {{name}}: I was just on my way to see you, actually.
+elif attribute == "Hoarder"
+	% {{name}}: Is this about the pantry?
+	% {{name}}: I can't stay long. I left my things out.
+elif attribute == "Lone wolf"
+	% {{name}}: You called for me.
+	% {{name}}: I was working. What is it.
+elif attribute == "Hothead"
+	% {{name}}: If this is about the fight, they started it.
+	% {{name}}: Finally. I've waited all week to talk to you.
+elif attribute == "Nerd"
+	% {{name}}: There's a passage in the old books you should see. Sorry. You first.
+	% {{name}}: Oh. Me? Yes. Sorry. Yes.
+elif attribute == "Schemer"
+	% {{name}}: I was hoping you'd call. I have an idea that helps us both.
+	% {{name}}: You look like someone who could use a favor.
+elif attribute == "Charmer"
+	% {{name}}: There you are. The house is warmer when you walk through it.
+	% {{name}}: You remembered my name. Of course you did.
+elif attribute == "Ideologue"
+	% {{name}}: Good. I've been thinking about how we do things here.
+	% {{name}}: We need to talk about the others.
+elif attribute == "Survivalist"
+	% {{name}}: The back fence is loose. Thought you should know. What is it.
+	% {{name}}: I keep my eyes open. Ask.
 else
-	% {{name}}: Keep your voice down. People listen.
-	% {{name}}: I was hoping you'd come. Something's not right around here.
-	% {{name}}: Did you hear that just now? No. Never mind. What is it.
+	% {{name}}: Anything you need. I'll get it done.
+	% {{name}}: Put me to work. Please.
 - Seen anything odd?
 - How do I seem to you?
 - Shoot.
 - Never mind.
+=> END
+
+# The gun is up. What they say, by their first attribute (the last branch is Team player).
+# One line, shown while the Shoot prompt waits.
+~ gunpoint
+if attribute == "Paranoid"
+	% {{name}}: I knew it. I knew it would be you.
+	% {{name}}: Who told you? Tell me who told you.
+elif attribute == "Gossip"
+	% {{name}}: Whatever they said about me, it isn't true. Ask anyone.
+	% {{name}}: Wait. I can tell you things. I know things.
+elif attribute == "Thief"
+	% {{name}}: Take it back. Take all of it back. Please.
+	% {{name}}: I'll go. I'll go tonight. You'll never see me again.
+elif attribute == "Hoarder"
+	% {{name}}: There's food under my bed. It's yours. All of it.
+	% {{name}}: I was saving it for us. For all of us.
+elif attribute == "Lone wolf"
+	% {{name}}: Go on, then.
+	% {{name}}: I never asked you for anything.
+elif attribute == "Hothead"
+	% {{name}}: Do it, then. Do it.
+	% {{name}}: You think this makes you strong?
+elif attribute == "Nerd"
+	% {{name}}: Please. I can still finish the passage.
+	% {{name}}: This isn't in the book. This isn't how it goes.
+elif attribute == "Schemer"
+	% {{name}}: Wait. Think about what I'm worth to you.
+	% {{name}}: We can still come to an arrangement.
+elif attribute == "Charmer"
+	% {{name}}: Hey. It's me. Look at me.
+	% {{name}}: You don't want to do this. I know you.
+elif attribute == "Ideologue"
+	% {{name}}: They'll all know what you are after this.
+	% {{name}}: This isn't what we came here for.
+elif attribute == "Survivalist"
+	% {{name}}: Put it down. Slowly.
+	% {{name}}: I can get you out of here. Tonight. I know the way.
+else
+	% {{name}}: Whatever I did, I'll fix it. I'll fix it.
+	% {{name}}: I did everything you asked.
 => END
 
 # They tell you {{other}} showed a sign. True, or made up: it depends on them.

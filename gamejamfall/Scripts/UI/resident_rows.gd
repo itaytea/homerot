@@ -91,6 +91,23 @@ static func columns(texts: Array, widths: Array) -> HBoxContainer:
 
 ## A resident list row's contents (see ROSTER_*): head icon, gap, then name, status and
 ## `third` centred in their columns, coloured. Put it inside a Panel or a Button.
+## A roster row with any three texts: head, gap, then the labels (centred).
+static func columns_with_head(r: Resident, texts: Array) -> HBoxContainer:
+	var cols := columns(texts, ROSTER_COLS)
+	for l: Label in cols.get_children():
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_color_override("font_color", COLOR_TEXT)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = ROSTER_ICON_GAP
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cols.add_child(gap)
+	cols.move_child(gap, 0)
+	var icon := head_icon(r, ROSTER_ICON)
+	cols.add_child(icon)
+	cols.move_child(icon, 0)
+	return cols
+
+
 static func roster_columns(r: Resident, third: String) -> HBoxContainer:
 	var cols := columns([r.name, r.status_text(), third], ROSTER_COLS)
 	color_row(cols, r)

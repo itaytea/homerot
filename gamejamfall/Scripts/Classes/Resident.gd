@@ -6,13 +6,20 @@ enum Status {UNKNOWN, INCONCLUSIVE, POSITIVE, NEGATIVE}
 enum Task { IDLE, GUARD, GARDENER, FORAGER, RESEARCHER, LAB, SYNTHESIZER }
 
 ## Personality (from the main game, see PersonalityData): two attributes, each two of the
-## seven traits. Their honesty (trait_name) comes from those traits (see honesty()), and
-## decides how they bend what they tell you (Rot.talk_news / Rot.talk_about_you):
+## seven traits. Their honesty (trait_name) comes from their FIRST attribute, the same one
+## that picks their greeting (HONESTY, honesty()), and decides how they bend what they tell
+## you (Rot.talk_news / Rot.talk_about_you):
 ##   selfish   - frames their enemies; honest about everyone else (and about you)
 ##   pleaser   - lies about you (always "you look fine") and covers for their friends
 ##   paranoid  - invents signs on people they've never shared a room or job with
 ## Each is wrong in one known way, so what they say can be worked out.
 const TRAITS := ["selfish", "pleaser", "paranoid"]
+## Each attribute's honesty, four of each.
+const HONESTY := {
+	"Thief": "selfish", "Schemer": "selfish", "Hoarder": "selfish", "Lone wolf": "selfish",
+	"Charmer": "pleaser", "Team player": "pleaser", "Gossip": "pleaser", "Nerd": "pleaser",
+	"Paranoid": "paranoid", "Ideologue": "paranoid", "Survivalist": "paranoid", "Hothead": "paranoid",
+}
 
 const NAMES := ["Itay", "Darinah", "Sam", "Keira", "Cameron", "Joan", "Iwa",
 "August", "Kier", "Harini", "Breanna", "Kailey",
@@ -229,15 +236,9 @@ func has_trait(t: String) -> bool:
 func has_attribute(a: String) -> bool:
 	return a in attributes
 
-## How they bend the truth, from their traits: anyone Selfish frames their enemies; otherwise
-## anyone Social is a pleaser; everyone else (Skeptic, Volatile, Withdrawn, Driven,
-## Intelligent) is paranoid about people they don't know.
+## How they bend the truth: set by their first attribute (HONESTY).
 func honesty() -> String:
-	if has_trait("Selfish"):
-		return "selfish"
-	if has_trait("Social"):
-		return "pleaser"
-	return "paranoid"
+	return HONESTY.get(attributes[0] if not attributes.is_empty() else "", "paranoid")
 
 func has_shared_with(o: Resident) -> bool:
 	return shared_with.has(o.id)

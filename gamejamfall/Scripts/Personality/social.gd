@@ -105,11 +105,7 @@ func night_events() -> void:
 		if t.has("Volatile") and r.stress >= 6.0:
 			var enemy := _an_enemy(r)
 			_add(candidates, PersonalityData.FIGHT_CHANCE_PER_STRESS * (r.stress - 5.0) * (1.5 if enemy else 1.0), _fight.bind(r, enemy))
-		# Anyone: voices a suspicion that someone is sick (likelier if someone really is)
-		var sick_home := _present().any(func(o): return o != r and o.is_infected)
-		var watchful := t.has("Skeptic") or r.has_attribute("Paranoid")
-		var p_suspect := PersonalityData.SUSPECT_BASE + (PersonalityData.SUSPECT_SICK_BONUS if sick_home else 0.0)
-		_add(candidates, p_suspect * (PersonalityData.SUSPECT_WATCHFUL_MULT if watchful else 1.0), _suspect_sick.bind(r))
+		# (No suspicions that someone is possessed: accusations are only about character, below.)
 		# Gossip: talks about people whatever their mood (a claim about someone's character)
 		if r.has_attribute("Gossip"):
 			_add(candidates, PersonalityData.GOSSIP_CLAIM_CHANCE, _accusation.bind(r))
@@ -462,26 +458,6 @@ func _accusation(r: Resident) -> void:
 	# Paranoid quirk: accusing someone Volatile ends in a brawl
 	if r.has_attribute("Paranoid") and target.has_trait("Volatile"):
 		_fight(target, r)
-
-## Someone says another person looks sick. When someone at home really is infected,
-## the suspicion lands on them SUSPECT_ACCURACY of the time; otherwise on someone healthy.
-func _suspect_sick(r: Resident) -> void:
-	if not r.is_present(): return
-	var others := _present().filter(func(o): return o != r)
-	if others.is_empty(): return
-	var sick := others.filter(func(o): return o.is_infected)
-	var healthy := others.filter(func(o): return not o.is_infected)
-	var accuracy := PersonalityData.SUSPECT_ACCURACY
-	if r.has_trait("Intelligent"): accuracy = PersonalityData.SUSPECT_ACCURACY_INTELLIGENT
-	if r.has_attribute("Paranoid"): accuracy = PersonalityData.SUSPECT_ACCURACY_PARANOID
-	var target: Resident
-	if not sick.is_empty() and (healthy.is_empty() or randf() < accuracy):
-		target = sick.pick_random()
-	else:
-		target = healthy.pick_random()
-	GameState._event("suspect_sick", {"name": r.name, "other": target.name, "true": target.is_infected})   # "true" is hidden, for testing
-	target.stress = minf(target.stress + 1.0, 10.0)
-	change_rel(r, target, -1.0 if target.is_infected else -2.0)
 
 func _faction(r: Resident) -> void:
 	GameState._event("faction", {"name": r.name})
