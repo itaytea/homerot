@@ -9,7 +9,7 @@ const HANG_TIME := 1.2                   # Drop grows under the letter (1, 2, th
 const FALL_TIME := 0.6                   # Then falls and fades
 const FALL_DISTANCE := 7.0
 
-static var _word := RegEx.create_from_string("(?i)\\binfected\\b")
+static var _word := RegEx.create_from_string("(?i)\\b(infected|possessed)\\b")
 
 var _drops: Array[Dictionary] = []
 var _next := 0.3

@@ -10,8 +10,7 @@ extends ColorRect
 const PER_INFECTED := 0.025      # Extra strength for each infected person
 const FIRST := 0.03              # Strength with one infected person
 const MAX_INTENSITY := 0.14
-const DREAD_EXTRA := 0.025       # Extra strength at full dread (GameState.dread())
-const DISTRUST_EXTRA := 0.02     # Extra strength at trust 0 (starts below PersonalityData.TRUST_LOW)
+const DREAD_EXTRA := 0.07        # Extra strength at full dread (GameState.dread()): half a fully infected farm
 const FADE_SECONDS := 1.5
 
 const SOUND_MAX_DB := -8.0     # Static hiss volume at full strength; it scales down with the picture
@@ -36,8 +35,7 @@ func _update_target() -> void:
 	var infected := GameState.present_residents().filter(
 		func(r): return r.known_status == Resident.Status.POSITIVE).size()
 	var sick := 0.0 if infected == 0 else FIRST + PER_INFECTED * (infected - 1)
-	var distrust := clampf(1.0 - Social.trust / PersonalityData.TRUST_LOW, 0.0, 1.0)
-	_target = minf(sick + DREAD_EXTRA * GameState.dread() + DISTRUST_EXTRA * distrust, MAX_INTENSITY)
+	_target = minf(sick + DREAD_EXTRA * GameState.dread(), MAX_INTENSITY)
 
 
 func _process(delta: float) -> void:

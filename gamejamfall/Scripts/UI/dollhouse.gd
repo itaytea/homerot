@@ -1,12 +1,10 @@
 class_name Dollhouse
 extends Control
 ## The Command screen's farm, seen from the side like a dollhouse (Sprites/command_dollhouse.png
-## is the house and the ground). This draws the beds, the garden plots, the floors and the
-## ladder, and moves the residents (FarmFigure) around:
-## - exhausted people (resting after a collapse or an injury, or worn out by the same job) stay in bed
-## - the morning after a rumour, people gather around the gossip (the ones it was about stay away)
-## - lone wolves keep to a quiet corner by themselves
-## - friends find each other and talk, with speech bubbles
+## is the house and the ground). This draws the three bedrooms upstairs (a bunk bed each),
+## the garden plots, the floors and the ladder, and moves the residents (FarmFigure) around:
+## - people hurt on the road stay in their own bed
+## - friends pair off and talk; lone wolves keep to a corner; the worn out lie down
 ## - everyone else wanders between the yard, downstairs and upstairs
 ## Click a person to give them a job (the Command screen opens the picker).
 
@@ -24,11 +22,14 @@ const GROUND_X := Vector2(8, 216)     # Walkable: the yard and downstairs, throu
 const UPSTAIRS_X := Vector2(98, 216)
 const YARD_END := 86.0                # The yard is left of the house
 
-# Beds upstairs: a row along the floor, then bunks on top (up to 10)
-const BED_X0 := 97
-const BED_STEP := 24
-const BEDS_PER_ROW := 5
-const BUNK_RISE := 14
+# Bedrooms upstairs, left of the ladder: Balance.ROOMS rooms, a bunk bed in each
+const ROOMS_LEFT := 93                # Inside of the house's left wall
+const ROOM_W := 42                    # Each room's width (the walls between them are 1px)
+const BED_W := 20
+const BUNK_RISE := 14                 # The top bunk sits this far above the bottom one
+const WALL_DOWN_TO := 48              # Walls between rooms stop here: a doorway below
+const CEILING_Y := 30
+const COLOR_NUMBER := Color(0.36, 0.34, 0.46)
 
 # Garden plots in the yard
 const PLOT_X0 := 6
@@ -67,7 +68,7 @@ func _ready() -> void:
 ## Match the figures to who's home: new people appear, exiled people walk off.
 ## `opening`: the screen just opened, so everyone starts where they'd be, not walking in.
 func sync(opening := false) -> void:
-	var home: Array = GameState.residents.filter(func(r): return r.is_present())
+	var home: Array = GameState.everyone_home()
 	for r in _figures.keys():
 		if not r in home:
 			_send_off(_figures[r])
@@ -81,11 +82,22 @@ func sync(opening := false) -> void:
 			_figures[r] = f
 			f.stand_at(Vector2(randf_range(100, 200), GROUND_Y))
 	# Only re-plan when someone came, went, or needs (or no longer needs) a bed
+	for r in home:
+		_figures[r].day_signs = _visible_signs(r)
 	var who := ",".join(home.map(func(r): return "%d%s" % [r.get_instance_id(), "z" if _exhausted(r) else ""]))
 	if opening or who != _who:
 		_who = who
 		_plan(opening)
 	queue_redraw()
+
+
+## By day you see only the signs of whoever slept beside you last night, and only while they
+## still share your room: the same signs the night report gave. Moving someone in shows nothing
+## until they've slept there. Your own signs you never see.
+func _visible_signs(r: Resident) -> Array:
+	if r.is_player or not r.slept_beside_player or GameState.roommate_of(GameState.player) != r:
+		return []
+	return r.shown_tonight.duplicate()
 
 
 func figure_of(r: Resident) -> FarmFigure:
@@ -107,13 +119,12 @@ func _plan(opening: bool) -> void:
 		f.role = ""
 		f.partner = null
 		f.bubble = FarmFigure.Bubble.NONE
-	# 1. Exhausted people go to bed
-	var bed := 0
+	# 1. Hurt people stay in their own bed
 	for f: FarmFigure in people:
-		if _exhausted(f.resident) and bed < _bed_count():
+		var b := GameState.bed_of(f.resident)
+		if _exhausted(f.resident) and b.x >= 0:
 			f.role = "bed"
-			f.lie_down(_bed_feet(bed))
-			bed += 1
+			f.lie_down(_bed_feet(b.x * Balance.BEDS_PER_ROOM + b.y))
 	# 2. Last night's rumour: everyone else crowds around the gossip
 	var gossip := _gossip()
 	if gossip and _figures.has(gossip[0]) and _figures[gossip[0]].role == "":
@@ -163,7 +174,7 @@ func _plan(opening: bool) -> void:
 
 
 func _exhausted(r: Resident) -> bool:
-	return r.resting() or (Pressures.JOB_FATIGUE and Pressures.streak(r) >= Pressures.FATIGUE_AFTER)
+	return r.resting() or (not r.is_player and Pressures.JOB_FATIGUE and Pressures.streak(r) >= Pressures.FATIGUE_AFTER)
 
 
 func _lone(r: Resident) -> bool:
@@ -289,7 +300,7 @@ func _go(f: FarmFigure, p: Vector2, now: bool) -> void:
 	var path: Array[Vector2] = []
 	var from := f.feet
 	if f.in_bed:
-		from = Vector2(_bed_feet(0).x + 10, UPSTAIRS_Y)
+		from = Vector2(f.feet.x + 10, UPSTAIRS_Y)
 		f.stand_at(from)
 	if absf(from.y - p.y) > 0.5:
 		path.append(Vector2(LADDER_X, from.y))
@@ -318,12 +329,14 @@ func _send_off(f: FarmFigure) -> void:
 # ================================================================ Drawing the house
 
 func _bed_count() -> int:
-	return mini(GameState.max_residents, BEDS_PER_ROW * 2)
+	return Balance.ROOMS * Balance.BEDS_PER_ROOM
 
 
-## Where a bed's left foot is: the first row on the floor, bunks above.
+## Where a bed's left foot is. Bed i is room i / 2: the bottom bunk, then the top one.
 func _bed_feet(i: int) -> Vector2:
-	return Vector2(BED_X0 + (i % BEDS_PER_ROW) * BED_STEP, UPSTAIRS_Y - floori(float(i) / BEDS_PER_ROW) * BUNK_RISE)
+	var room := i / Balance.BEDS_PER_ROOM
+	var x := ROOMS_LEFT + room * (ROOM_W + 1) + (ROOM_W - BED_W) / 2
+	return Vector2(x, UPSTAIRS_Y - (i % Balance.BEDS_PER_ROOM) * BUNK_RISE)
 
 
 func _draw() -> void:
@@ -338,12 +351,27 @@ func _draw() -> void:
 	# Doorway in the left wall
 	draw_rect(Rect2(HOUSE_LEFT, DOOR_TOP + 1, 1, GROUND_Y - DOOR_TOP), COLOR_WALL)
 	draw_rect(Rect2(HOUSE_LEFT - 1, DOOR_TOP, 4, 1), COLOR_LINE)
-	# Beds
+	# Bedrooms: walls between them (with a doorway below), a number on each, a bunk bed in each
+	for room in Balance.ROOMS:
+		var x0 := ROOMS_LEFT + room * (ROOM_W + 1)
+		if room > 0:
+			draw_rect(Rect2(x0 - 1, CEILING_Y, 1, WALL_DOWN_TO - CEILING_Y), COLOR_LINE)
+		_draw_number(room + 1, Vector2(x0 + ROOM_W / 2 - 1, CEILING_Y + 3))
 	for i in _bed_count():
-		_draw_bed(_bed_feet(i), i >= BEDS_PER_ROW)
+		_draw_bed(_bed_feet(i), i % Balance.BEDS_PER_ROOM > 0)
 	# Garden plots
-	for i in Pressures.total_plots():
+	for i in Balance.GARDEN_PLOTS:
 		_draw_plot(i)
+
+
+## A room number, in pixels (3 wide, 5 tall)
+func _draw_number(n: int, at: Vector2) -> void:
+	const DIGITS := {1: ["010", "110", "010", "010", "111"], 2: ["111", "001", "111", "100", "111"], 3: ["111", "001", "011", "001", "111"]}
+	var rows: Array = DIGITS.get(n, DIGITS[1])
+	for y in rows.size():
+		for x in 3:
+			if rows[y][x] == "1":
+				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), COLOR_NUMBER)
 
 
 ## A bed, `at` = its left foot on the floor (a bunk stands on posts over the bed below).
@@ -360,11 +388,11 @@ func _draw_bed(at: Vector2, bunk: bool) -> void:
 	draw_rect(Rect2(x + 2, y - 5, 4, 1), COLOR_MATTRESS)    # Pillow
 
 
-## A garden plot: soil (paler as it wears out), crops on healthy soil, spores when blighted.
+## A garden plot: soil and crops.
 func _draw_plot(i: int) -> void:
 	var x := float(PLOT_X0 + i * PLOT_STEP)
-	var blighted: bool = Pressures.BLIGHT and i < Pressures.blighted.size() and Pressures.blighted[i] > 0
-	var soil: float = Pressures.soil[i] if i < Pressures.soil.size() else 1.0
+	var blighted := false
+	var soil := 1.0
 	var colour := COLOR_BLIGHT if blighted else COLOR_TIRED_SOIL.lerp(COLOR_SOIL, clampf((soil - 0.5) / 0.5, 0.0, 1.0))
 	draw_rect(Rect2(x, GROUND_Y - 2, PLOT_W, 3), colour)
 	draw_rect(Rect2(x + 1, GROUND_Y - 3, PLOT_W - 2, 1), colour)

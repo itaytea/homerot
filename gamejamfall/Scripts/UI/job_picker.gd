@@ -1,12 +1,11 @@
 class_name JobPicker
 extends Control
 ## The little card that opens when you click a person on the Command screen:
-## their name and status, a button per job they can do tonight, then TEST and EXILE.
+## their name and status, a button per job they can do tonight, then TALK (ask what they saw, how you seem, or tell them to leave: TalkBox). No tests in the cult.
 ## Picking a job closes it. Click outside it, or press Esc, to close it without changing anything.
-## Exile asks twice (EXILE, then SURE?).
 
 signal closed
-signal exile_confirmed(r: Resident)
+signal talk_requested(r: Resident)
 
 const TEXTBOX_TEX := preload("res://Sprites/base_name_textbox.png")
 const DRIP_LABEL := preload("res://Scripts/UI/drip_label.gd")
@@ -17,7 +16,6 @@ const GAP := 2
 var resident: Resident
 var _box: NinePatchRect
 var _anchor := Vector2.ZERO
-var _exile_armed := false
 var _task_names: Dictionary
 
 
@@ -44,7 +42,6 @@ func _input(event: InputEvent) -> void:
 func open(r: Resident, anchor: Vector2) -> void:
 	resident = r
 	_anchor = anchor
-	_exile_armed = false
 	_build()
 	show()
 	_focus_current()
@@ -61,7 +58,7 @@ func close() -> void:
 ## Rebuild in place (after a test, or when the farm changes while it's open).
 func refresh() -> void:
 	if visible and resident:
-		if not resident in GameState.residents:
+		if not resident.is_player and not resident in GameState.residents:
 			close()
 			return
 		_build()
@@ -93,17 +90,23 @@ func _build() -> void:
 	title.add_child(name_label)
 	var status := Label.new()
 	status.set_script(DRIP_LABEL)
-	status.text = r.status_text()
+	status.text = "" if r.known_status == Resident.Status.UNKNOWN else r.status_text()   # Only a cracked bell tells you
 	status.add_theme_font_size_override("font_size", 8)
 	status.add_theme_color_override("font_color", ResidentRows.status_color(r))
 	title.add_child(status)
 	col.add_child(title)
 
+	# You: nothing to do but wonder (only others can tell you how you seem)
+	if r.is_player:
+		col.add_child(_note("Only others can tell you."))
+		_place(col)
+		return
+
 	# Jobs: two columns
 	if r.is_away:
-		col.add_child(_note(("At the lab, back in %d" if r.task == Resident.Task.LAB else "On the road, back in %d") % r.forage_days_left))
+		col.add_child(_note("Foraging, back in %d" % r.forage_days_left))
 	elif r.resting():
-		col.add_child(_note(("Hurt: %d more days of rest" % r.rest_days_left()) if r.hurt else "Resting today"))
+		col.add_child(_note("Resting: %d more weeks" % r.rest_days_left()))
 	else:
 		var grid := GridContainer.new()
 		grid.columns = 2
@@ -118,21 +121,21 @@ func _build() -> void:
 			grid.add_child(b)
 		col.add_child(grid)
 
-	# Test and exile
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", GAP)
-	var test := _button("TEST %d" % Balance.TEST_COST)
-	test.set_meta("no_click", true)                  # Plays the test result instead
-	test.disabled = not GameState.can_test_resident(r)
-	test.pressed.connect(_on_test)
-	actions.add_child(test)
-	var exile := _button("SURE?" if _exile_armed else "EXILE %d" % Balance.EXILE_COST)
-	exile.disabled = not GameState.can_exile(r)
-	exile.pressed.connect(_on_exile)
-	actions.add_child(exile)
+	# Talk
+	var actions := GridContainer.new()
+	actions.columns = 2
+	actions.add_theme_constant_override("h_separation", GAP)
+	actions.add_theme_constant_override("v_separation", GAP)
+	var talk := _button("TALK")
+	talk.disabled = not GameState.can_talk(r)
+	talk.pressed.connect(_on_talk)
+	actions.add_child(talk)
 	col.add_child(actions)
+	_place(col)
 
-	# Size the card to fit, then put it beside the anchor (inside the screen)
+
+## Size the card to fit, then put it beside the anchor (inside the screen).
+func _place(col: VBoxContainer) -> void:
 	col.reset_size()
 	var inner := col.get_combined_minimum_size()
 	_box.size = Vector2(maxf(inner.x, BUTTON_SIZE.x * 2 + GAP) + PAD * 2, inner.y + PAD * 2 - 2)
@@ -186,26 +189,12 @@ func _on_task(task: Resident.Task) -> void:
 		GameState.assign_task(r, task)
 
 
-func _on_test() -> void:
-	_exile_armed = false
-	if GameState.test_resident(resident):
-		Sfx.play_test_result(resident)
-	refresh()
-
-
-func _on_exile() -> void:
-	if not _exile_armed:
-		_exile_armed = true
-		_build()
-		_focus_exile()
-		return
+func _on_talk() -> void:
 	var r := resident
 	close()
-	exile_confirmed.emit(r)
+	talk_requested.emit(r)
 
 
-func _focus_exile() -> void:
-	await get_tree().process_frame
-	for b: Button in _box.find_children("*", "Button", true, false):
-		if b.text == "SURE?":
-			b.grab_focus()
+
+
+

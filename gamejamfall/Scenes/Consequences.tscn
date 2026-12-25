@@ -9,6 +9,7 @@
 [ext_resource type="Shader" uid="uid://cqgu2sw4x63di" path="res://Shaders/night_light.gdshader" id="5_nightshader"]
 [ext_resource type="Script" uid="uid://1xxoa5w62e2n" path="res://Scripts/UI/night_light.gd" id="6_nightlight"]
 [ext_resource type="Shader" uid="uid://bgb4jsvyr4fg" path="res://Shaders/tree_sway.gdshader" id="9_treesway"]
+[ext_resource type="FontFile" uid="uid://bp3bq6s7hkula" path="res://Ithaca-LVB75.ttf" id="ithaca"]
 
 [sub_resource type="ShaderMaterial" id="sway_back"]
 shader = ExtResource("9_treesway")
@@ -177,6 +178,7 @@ offset_top = 3.0
 offset_right = 172.0
 offset_bottom = 18.0
 theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_fonts/font = ExtResource("ithaca")
 theme_override_font_sizes/font_size = 16
 
 [node name="DialogueBox" type="Control" parent="Box" unique_id=189286948 node_paths=PackedStringArray("text_label")]
@@ -223,6 +225,7 @@ offset_top = 3.0
 offset_right = 172.0
 offset_bottom = 16.0
 horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("ithaca")
 theme_override_font_sizes/font_size = 16
 
 [node name="List" type="VBoxContainer" parent="Ration" unique_id=356039050]

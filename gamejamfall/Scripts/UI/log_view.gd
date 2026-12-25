@@ -1,12 +1,12 @@
 class_name LogView
 extends ScrollContainer
 ## The event log (GameState.event_log) as a scrolling list. Each day is one block:
-## "Day x:" in grey, then that day's events in order, one per line. Newest day at the top.
+## "Week x:" in grey, then that day's events in order, one per line. Newest day at the top.
 ## Used by the Command screen's log pop-up and the LOG tab of the folder at the door.
 ## Call refresh() whenever it's shown.
 
 const COLOR_TEXT := Color(0.14, 0.12, 0.12)
-const COLOR_DAY := Color(0.48, 0.45, 0.42)        # "Day x:" in grey
+const COLOR_DAY := Color(0.48, 0.45, 0.42)        # "Week x:" in grey
 const COLOR_EMPTY := Color(0.35, 0.32, 0.30)
 const SCROLL_STEP := 10
 
@@ -60,7 +60,7 @@ func _day_block(entry: Dictionary, width: int) -> RichTextLabel:
 	t.add_theme_color_override("default_color", COLOR_TEXT)
 	t.add_theme_constant_override("line_separation", 1)
 	t.push_color(COLOR_DAY)
-	t.add_text("Day %d: " % entry.day)
+	t.add_text("Week %d: " % entry.day)
 	t.pop()
 	var names := _names_regex()
 	for i in entry.lines.size():

@@ -1,37 +1,37 @@
-# Opening cutscene. One cue per part; the background for each part is set in
-# Scripts/intro.gd (PARTS). Every cue must end with => END.
-# The textbox fits about two lines: split longer sentences into separate lines.
+# Opening cutscene. One cue per screen; the picture for each is set in Scripts/intro.gd (PARTS).
+# Every cue must end with => END. Each line is its own text box (about two lines fit).
+# Never start a line with "when" (or if, elif, else, match): Dialogue Manager reads it as code.
+# From the second run on, only intro_5 and intro_6 play.
+# {{symptom}}: this run's first sign, in the old words (Rot.SYMPTOM_PHRASES).
 
 ~ intro_1
-After a long drive home, you turn on the TV to watch your favorite show.
-But instead, you are met with an emergency broadcast from the government.
+Don't blame them.
+How can you blame them? They were merely following you.
 => END
 
 ~ intro_2
-“ALL NORMAL BROADCASTING HAS BEEN DISCONTINUED DURING THIS EMERGENCY”
-“AN INFECTIOUS FUNGUS THAT IS HIGHLY LETHAL HAS SPREAD RAPIDLY”
-“INDIVIDUALS INFECTED DIE WITHIN THREE DAYS OF INFECTION
-AND HAVE A HIGHLY CONTAGIOUS ROT ON THE RESULTING CORPSE.”
-“THERE ARE NO VISIBLE SYMPTOMS OF THE CONTAGION”
-“TESTING RESIDENTS FOR DISEASE IS RECOMMENDED.”
-“SEEK AND REMAIN IN SHELTER AND WAIT UNTIL FURTHER NOTICE”
+How could they see the flames around them, when you promised
+they could close their eyes and you would lead them through the dark?
 => END
 
 ~ intro_3
-The broadcast suddenly turns to static.
+How could they feel the burns on their skin, when you promised
+that every injury they sustained was a sacrifice for the greater good?
 => END
 
 ~ intro_4
-You live with your family on a small farm with an electric fence perimeter.
-There’s a limited amount of food that you must manage carefully.
+Is it their fault?
 => END
 
 ~ intro_5
-You find old test strips in a box, although it is an energy-intensive process to use them.
+Something came into the house.
+It is wearing one of them, it answers to their name.
+You will know it by its {{symptom}}.
+It reaches whoever sleeps beside them.
+It reaches whoever works beside them.
 => END
 
 ~ intro_6
-You must tend to your crops, as you can sustain yourself with what you can grow,
-but making sure the perimeter is secure is your utmost priority.
-Perhaps the old textbooks in your library might have beneficial information on how to deal with this crisis.
+By the seventh mass, it will dispose of its skin.
+By the twentieth mass, it will have done its job.
 => END

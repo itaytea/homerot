@@ -9,12 +9,12 @@
 //   GITHUB_BRANCH   default "main"
 //   GAME_DIR        folder of the Godot project inside the repo, default "gamejamfall"
 
-const DIALOGUE = ["visitors", "report", "tutorial", "warnings", "intro"];
-const EXTRA = {"greetings.gd": "Dialogue/greetings.gd", "personality_data.gd": "Scripts/Personality/personality_data.gd"};
-// Which cues have been rewritten for the new lore (the Desk's yellow marks). At the top of the
-// repo, outside the game and the Desk's own folder, so saving it doesn't rebuild the site.
-const ROOT = {"dialogue-progress.json": "dialogue-progress.json"};
-const WRITABLE = new Set([...DIALOGUE.map((f) => f + ".dialogue"), "greetings.gd", ...Object.keys(ROOT)]);
+const DIALOGUE = ["report", "talk", "tutorial", "warnings", "intro"];
+const EXTRA = {"personality_data.gd": "Scripts/Personality/personality_data.gd"};
+// The Desk's line marks. At the top of the repo, outside the game and the Desk's own folder,
+// so saving it doesn't rebuild the site.
+const ROOT = {"dialogue-marks.json": "dialogue-marks.json"};
+const WRITABLE = new Set([...DIALOGUE.map((f) => f + ".dialogue"), ...Object.keys(ROOT)]);
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {status, headers: {"content-type": "application/json", "cache-control": "no-store"}});
 

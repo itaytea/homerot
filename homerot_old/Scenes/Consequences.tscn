@@ -1,0 +1,255 @@
+[gd_scene format=3 uid="uid://b70ye3o6yvgl2"]
+
+[ext_resource type="Script" uid="uid://bpywvmcw4vuf4" path="res://Scripts/consequences.gd" id="1_cons"]
+[ext_resource type="Script" uid="uid://c1tmwa53ruxe5" path="res://Scripts/UI/dialogue_box.gd" id="2_box"]
+[ext_resource type="Texture2D" uid="uid://dk3b0rm3c0syn" path="res://Sprites/bg parts/bg.png" id="2_xjan4"]
+[ext_resource type="Texture2D" uid="uid://dc2aldwrpghrp" path="res://Sprites/bg parts/back_trees.png" id="3_rthfd"]
+[ext_resource type="Texture2D" uid="uid://bpc41mq3nbaa5" path="res://Sprites/base_name_textbox.png" id="4_textbox"]
+[ext_resource type="Texture2D" uid="uid://ldim37chbdbt" path="res://Sprites/bg parts/front_trees.png" id="4_xgvbr"]
+[ext_resource type="Shader" uid="uid://cqgu2sw4x63di" path="res://Shaders/night_light.gdshader" id="5_nightshader"]
+[ext_resource type="Script" uid="uid://1xxoa5w62e2n" path="res://Scripts/UI/night_light.gd" id="6_nightlight"]
+[ext_resource type="Shader" uid="uid://bgb4jsvyr4fg" path="res://Shaders/tree_sway.gdshader" id="9_treesway"]
+[ext_resource type="FontFile" uid="uid://bp3bq6s7hkula" path="res://Ithaca-LVB75.ttf" id="ithaca"]
+
+[sub_resource type="ShaderMaterial" id="sway_back"]
+shader = ExtResource("9_treesway")
+shader_parameter/size_px = Vector2(240, 135)
+shader_parameter/speed = 0.6
+shader_parameter/amplitude = 1.3
+shader_parameter/wavelength = 45.0
+shader_parameter/phase = 0.0
+
+[sub_resource type="ShaderMaterial" id="sway_front"]
+shader = ExtResource("9_treesway")
+shader_parameter/size_px = Vector2(240, 135)
+shader_parameter/speed = 1.0
+shader_parameter/amplitude = 1.3
+shader_parameter/wavelength = 45.0
+shader_parameter/phase = 2.0
+
+[sub_resource type="ShaderMaterial" id="night_world"]
+shader = ExtResource("5_nightshader")
+shader_parameter/tint_color = Color(0.04, 0.05, 0.12, 1)
+shader_parameter/tint_strength = 0.62
+shader_parameter/screen_px = Vector2(240, 135)
+shader_parameter/radius = 16.0
+shader_parameter/edge = 10.0
+shader_parameter/has_mouse = true
+shader_parameter/mouse = Vector2(-100, -100)
+shader_parameter/trail = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/trail_age = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/trail_count = 0
+shader_parameter/glow = 0.05
+
+[sub_resource type="StyleBoxFlat" id="btn_disabled"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 0.3)
+
+[sub_resource type="StyleBoxEmpty" id="btn_focus"]
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.14, 0.12, 0.12, 0.15)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.62, 0.16, 0.14, 0.3)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.16, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 1)
+
+[sub_resource type="Theme" id="ration_theme"]
+default_font_size = 8
+Button/colors/font_color = Color(0.14, 0.12, 0.12, 1)
+Button/colors/font_disabled_color = Color(0.14, 0.12, 0.12, 0.45)
+Button/colors/font_focus_color = Color(0.14, 0.12, 0.12, 1)
+Button/colors/font_hover_color = Color(0.14, 0.12, 0.12, 1)
+Button/colors/font_hover_pressed_color = Color(0.62, 0.16, 0.14, 1)
+Button/colors/font_pressed_color = Color(0.62, 0.16, 0.14, 1)
+Button/styles/disabled = SubResource("btn_disabled")
+Button/styles/focus = SubResource("btn_focus")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/hover_pressed = SubResource("btn_pressed")
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/pressed = SubResource("btn_pressed")
+Label/colors/font_color = Color(0.14, 0.12, 0.12, 1)
+
+[sub_resource type="ShaderMaterial" id="night_screen"]
+shader = ExtResource("5_nightshader")
+shader_parameter/tint_color = Color(0.04, 0.05, 0.12, 1)
+shader_parameter/tint_strength = 0.25
+shader_parameter/screen_px = Vector2(240, 135)
+shader_parameter/radius = 16.0
+shader_parameter/edge = 10.0
+shader_parameter/has_mouse = true
+shader_parameter/mouse = Vector2(-100, -100)
+shader_parameter/trail = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/trail_age = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/trail_count = 0
+shader_parameter/glow = 0.0
+
+[node name="Consequences" type="Control" unique_id=75296849]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_cons")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1834622226]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+texture = ExtResource("2_xjan4")
+
+[node name="BackTrees" type="TextureRect" parent="Background" unique_id=871714124]
+material = SubResource("sway_back")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_rthfd")
+
+[node name="FrontTrees" type="TextureRect" parent="Background/BackTrees" unique_id=1171021807]
+material = SubResource("sway_front")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_xgvbr")
+
+[node name="NightTint" type="ColorRect" parent="." unique_id=963437429]
+material = SubResource("night_world")
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+script = ExtResource("6_nightlight")
+
+[node name="Box" type="NinePatchRect" parent="." unique_id=1050522782]
+self_modulate = Color(1, 1, 1, 0.85)
+layout_mode = 0
+offset_left = 30.0
+offset_top = 24.0
+offset_right = 210.0
+offset_bottom = 111.0
+texture = ExtResource("4_textbox")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="Title" type="Label" parent="Box" unique_id=1143563165]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 172.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_fonts/font = ExtResource("ithaca")
+theme_override_font_sizes/font_size = 16
+
+[node name="DialogueBox" type="Control" parent="Box" unique_id=189286948 node_paths=PackedStringArray("text_label")]
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 20.0
+offset_right = 172.0
+offset_bottom = 72.0
+mouse_filter = 2
+script = ExtResource("2_box")
+text_label = NodePath("Text")
+
+[node name="Text" type="RichTextLabel" parent="Box/DialogueBox" unique_id=440948831]
+layout_mode = 0
+clip_contents = false
+offset_right = 164.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_constants/line_separation = 3
+theme_override_font_sizes/normal_font_size = 8
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Ration" type="NinePatchRect" parent="." unique_id=1245387340]
+self_modulate = Color(1, 1, 1, 0.85)
+layout_mode = 0
+offset_left = 30.0
+offset_top = 12.0
+offset_right = 210.0
+offset_bottom = 123.0
+theme = SubResource("ration_theme")
+texture = ExtResource("4_textbox")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="Title" type="Label" parent="Ration" unique_id=1934914095]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 172.0
+offset_bottom = 16.0
+horizontal_alignment = 1
+theme_override_fonts/font = ExtResource("ithaca")
+theme_override_font_sizes/font_size = 16
+
+[node name="List" type="VBoxContainer" parent="Ration" unique_id=356039050]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 18.0
+offset_right = 172.0
+offset_bottom = 92.0
+theme_override_constants/separation = 2
+
+[node name="Confirm" type="Button" parent="Ration" unique_id=162318860]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 94.0
+offset_right = 120.0
+offset_bottom = 107.0
+text = "CONFIRM"
+
+[node name="ScreenTint" type="CanvasLayer" parent="." unique_id=1379442490]
+layer = 5
+
+[node name="Tint" type="ColorRect" parent="ScreenTint" unique_id=1777037096]
+material = SubResource("night_screen")
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+script = ExtResource("6_nightlight")

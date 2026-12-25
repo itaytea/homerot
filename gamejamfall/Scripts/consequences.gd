@@ -10,8 +10,8 @@ const REPORT_DIALOGUE: DialogueResource = preload("res://Dialogue/report.dialogu
 const TIP_AFTER := {
 	"no_guard": "no_guard",
 	"infected": "infected",
-	"research_breakthrough": "lab",
-	"research_ready": "lab",
+	"research_breakthrough": "synth",
+	"research_ready": "synth",
 	"lab_returned": "synth",
 }
 const TASK_NAMES: Dictionary = preload("res://Scripts/command.gd").TASK_NAMES
@@ -36,7 +36,7 @@ signal _ration_chosen
 
 
 func _ready() -> void:
-	_title.text = "NIGHT %d" % GameState.day
+	_title.text = "MASS %d" % GameState.day
 	_ration.hide()
 	_ration_confirm.pressed.connect(_on_ration_confirm)
 	# The list scrolls if there are more people than fit
@@ -146,9 +146,8 @@ func _ration_row(r: Resident) -> Button:
 ## Tonight's task. Anyone who came home from a trip tonight is shown as just back
 ## (return_home() already set them to Idle).
 func _tonight_text(r: Resident) -> String:
-	# Personality prototype: how hungry they already are matters more than their job here
 	if r.hunger > 0:
-		return "Hungry %d/%d" % [r.hunger, PersonalityData.HUNGER_DEATH]
+		return "Hungry %d/%d" % [r.hunger, Balance.HUNGER_DEATH]
 	for e in GameState.events:
 		if e.get("name", "") == r.name:
 			if e.type == "forager_returned": return "Back from road"

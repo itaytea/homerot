@@ -52,9 +52,6 @@ func play(sound: String, pitch := 1.0) -> void:
 
 ## After a test: the sound for the result it just gave.
 func play_test_result(r: Resident) -> void:
-	if r.refused_today():
-		play("testinc")                                 # Paranoid prototype: refused, no result
-		return
 	match r.known_status:
 		Resident.Status.POSITIVE: play("testpos")
 		Resident.Status.NEGATIVE: play("testneg")

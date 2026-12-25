@@ -1,0 +1,876 @@
+{
+ "ai": {
+  "report.poor_harvest": [
+   "Maggots were seen on the farm, infested crops had to be thrown out",
+   "The soil was tired, the harvest came up thin",
+   "Temperatures on the plot fell below zero,",
+   "{{name}} could only come up with {{amount}} meals",
+   "{{name}} didn't make an effort to irrigate the plot properly",
+   "{{name}} tripped and fell while working the plot",
+   "they only managed to produce {{amount}} meals tonight",
+   "{{name}} spotted a crow eating away at vegetables at the plot",
+   "{{name}} reported newly grown vegetables present a weird color",
+   "unsure if they are edible, they threw this night's batch out"
+  ],
+  "report.garden": [
+   "% The garden gave {{amount}} meals.",
+   "% One pair of hands on the plot. {{amount}} meals.",
+   "% Working hard on the farm, {{name}} produced {{amount}} meals",
+   "% {{gardeners}} gardeners brought in {{amount}} meals.",
+   "% {{gardeners}} worked together to produce {{amount}} meals this week"
+  ],
+  "report.forager_returned": [
+   "Luckily, {{name}} came back with much needed supplies",
+   "Enough for {{amount}} meals",
+   "% Thankfully, {{name}} is back with {{amount}} meals",
+   "{{name}} is back from the hunt with some animal meat",
+   "You are not quite sure what it is, but the situation is dire",
+   "%2 {{name}} came back from their journey with {{amount}} meals",
+   "%2 {{name}} made it home unscathed, carrying {{amount}} meals",
+   "{{name}} is back. The glimmer in their eyes is gone; the wilderness is not for everyone.",
+   "Luckily, the search was not fruitless. {{name}} brought the farm {{amount}} meals.",
+   "Seems the residents of the farm will be having a hearty meal.",
+   "{{name}} came back with {{amount}} meals",
+   "{{name}} came back this week. Around the dinner table, they told stories of the outside world.",
+   "It seems the disease is spreading with no end in sight.",
+   "Despite it all, they brought back enough food for {{amount}} meals",
+   "{{name}} has arrived on the farm, dirt on their clothes.",
+   "They found a cattle farm not far away, the cattle roaming with no one to care for them.",
+   "The farm will be eating steak this week."
+  ],
+  "report.forager_lost": [
+   "{{name}} never came back from foraging.",
+   "{{name}} was due back this week. They didn't come."
+  ],
+  "report.eaten": [
+   "{{amount}} meals gone, {{left}} left."
+  ],
+  "report.died": [
+   "{{name}} was found after mass, cold, with their eyes open.",
+   "{{name}} didn't wake up.",
+   "{{name}} died during mass with their hands folded."
+  ],
+  "report.infected": [
+   "{{name}} was by {{from}}'s side at the end. Now they're sick too.",
+   "{{name}} has the same cough {{from}} had.",
+   "{{from}}'s body was found by {{name}}",
+   "{{name}}'s eyes have become yellow"
+  ],
+  "report.no_guard": [
+   "No one kept watch last night."
+  ],
+  "report.nobody_came": [
+   "Luckily, no one came to the fence.",
+   "The night passed quietly. Nobody tried to get in.",
+   "Nobody came. This time."
+  ],
+  "report.quiet_road": [
+   "The road is empty. No one will come to the door today.",
+   "No footsteps on the road. Nobody is coming today.",
+   "Nobody is out there today. Or nobody left to come.",
+   "The road stays empty. No visitors today."
+  ],
+  "report.food_rotted": [
+   "Mold got into the stores. {{amount}} meals had to be thrown out.",
+   "Some of the stored food had gone grey and soft. {{amount}} meals lost.",
+   "Too much food, not enough cold. {{amount}} meals rotted."
+  ],
+  "report.winter_soon": [
+   "The nights are getting colder. Winter is two days away.",
+   "Frost on the fence posts this morning. Winter's coming in two days."
+  ],
+  "report.winter_tomorrow": [
+   "Winter starts tomorrow. For {{length}} days the garden will give half.",
+   "The first snow. For {{length}} days the garden will barely grow."
+  ],
+  "report.winter_ends": [
+   "The thaw is coming. Winter ends tomorrow.",
+   "Meltwater in the gutters. The cold is breaking."
+  ],
+  "report.blight": [
+   "Grey fuzz all over one of the plots. Nothing will grow there for {{nights}} nights.",
+   "The fungus got into the garden. One plot is dead for {{nights}} nights."
+  ],
+  "report.blight_gone": [
+   "The blighted plot is clean again.",
+   "New shoots in the dead plot. It's growing again."
+  ],
+  "report.soil_tired": [
+   "{{name}} says the soil is worn out. A plot needs to rest.",
+   "The garden is giving less every night. The soil needs a break."
+  ],
+  "report.job_fatigue": [
+   "{{name}} is sick of {{job}}. Same thing, every week.",
+   "{{name}} has been on {{job}} too long. It's wearing on them."
+  ],
+  "report.farm_full": [
+   "Every bed is taken. Nobody else can be let in."
+  ],
+  "report.slipped_in": [
+   "{{name}} slipped in while everyone slept.",
+   "Through a hole in the electric fence, a new resident has entered",
+   "{{name}} has apologized for the damage, promising to work on the farm",
+   "A new person appeared on the farm.",
+   "{{name}} somehow climbed the electric fence, with bruised hands to show for it"
+  ],
+  "report.no_food": [
+   "There's nothing left to eat. Nobody eats this week, you included.",
+   "The pantry is empty. Everyone goes to bed hungry."
+  ],
+  "report.lost_alone": [
+   "You are the only one left.",
+   "By yourself, you can't possibly maintain the farm.",
+   "Soon enough, the rot came for you...",
+   "Through the air you breathe or the water you drink, who's to say.",
+   "By the time you realized, it was too late to do anything about it.",
+   "Take comfort in the fact you were never likely to survive at all...",
+   "The rot takes you, one way or another."
+  ],
+  "report.researched": [
+   "{{name}} spent the week with the old books.",
+   "{{name}} copied passages by candlelight until the candle gave out.",
+   "{{name}} read the same verse forty times, looking for what was underneath it."
+  ],
+  "report.research_0": [
+   "You feel lost in the material, swarmed with no understanding in sight.",
+   "This seems like a task for the smartest people, you are doubting if you have any chance",
+   "This material seems like a mess of words and symbols",
+   "All of this material just reads as nonsense to you"
+  ],
+  "report.research_25": [
+   "The old texts are starting to agree with each other.",
+   "Some of the passages make sense now. Not all of them."
+  ],
+  "report.research_50": [
+   "You understand more of the rite than you did. Not enough.",
+   "Half the rite is written out on the kitchen table."
+  ],
+  "report.research_75": [
+   "The rite is almost whole. Only a few lines are missing.",
+   "A few more weeks with the books, and the rite is whole."
+  ],
+  "report.research_breakthrough": [
+   "The rite is whole. Someone has to keep it, three masses in a row, without a break.",
+   "Set someone to RITE. Whoever keeps it had better be clean."
+  ],
+  "report.research_ready": [
+   "The rite is ready. Set someone to RITE."
+  ],
+  "report.lab_returned": [
+   "{{name}} came back from the chapel with the bell wrapped in a coat."
+  ],
+  "report.lab_lost": [
+   "{{name}} never came back from the chapel."
+  ],
+  "report.synthesizing": [
+   "{{name}} kept the rite through mass. ({{nights}}/{{total}})"
+  ],
+  "report.synthesis_interrupted": [
+   "The rite was broken. It has to start over."
+  ],
+  "report.cure_done": [
+   "{{name}} rang the bell at the end of the third mass.",
+   "Nobody spoke. Somewhere in the house, something let go.",
+   "Whatever was in your people is gone. You are sure of it, the way you were sure of the dream."
+  ],
+  "report.food_stolen": [
+   "Some food went missing from the pantry during mass.",
+   "It seems someone on the farm has no care for rationing",
+   "The pantry looks lighter than it should. {{amount}} meals are gone.",
+   "When tallying the food this morning, you realize {{amount}} meals have dissappeared."
+  ],
+  "report.fight": [
+   "{{a}} and {{b}} got into a fight after mass.",
+   "{{a}} and {{b}} got into an argument over food",
+   "{{a}} accused {{b}} of having a hidden stash of food in their room",
+   "This argument escelated into a fight",
+   "There was no such stash",
+   "{{a}} and {{b}} got into an argument over love",
+   "In a heart to heart, {{a}} and {{b}} realized they developed feelings for the same resident",
+   "Naturally, the only way to resolve this issue was via a brawl.",
+   "Shouting woke the farm. {{a}} and {{b}} came to blows.",
+   "Loud cheering noises came from the quarters after mass",
+   "The residents gathered around {{a}} and {{b}}",
+   "By the time you got there, they were both bruised up",
+   "Luckily, the crowd held them back before it was too late"
+  ],
+  "report.fight_killed": [
+   "Loud cheering noises came from the quarters after mass",
+   "The residents gathered around {{killer}} and {{name}}",
+   "{{killer}} threw a punch, immeadiatly knocking {{name}} down",
+   "The crowd quickly dispersed when they realized {{name}} was not getting back up",
+   "{{killer}} came to your room, clothes stained with blood",
+   "With tears rolling down their eyes, they admitted to killing {{name}} in a fit of rage",
+   "They begged you for mercy",
+   "{{killer}} killed {{name}} in a fight.",
+   "A fight broke out. {{name}} didn't get up. {{killer}} was standing over them."
+  ],
+  "report.infected_by_fight": [
+   "{{name}} got {{from}}'s blood on their hands. Whatever was in {{from}} didn't die with them.",
+   "{{from}}'s blood smelled of struck matches",
+   "{{name}} scrubbed their hands until morning"
+  ],
+  "report.ration_needed": [
+   "There is not enough food to feed everyone. {{count}} resident(s) must go without."
+  ],
+  "report.bed_built": [
+   "{{name}} spent the night hammering and sawing. The farm now has an extra bed!",
+   "Working through the night, {{name}} managed to construct a new bed using the scavenged materials.",
+   "The sound of hammer to nail has kept some of the resident up tonight",
+   "{{name}} stayed up building a bed for a potential visitor"
+  ],
+  "report.plot_built": [
+   "{{name}} dug and fenced a new garden plot. The farm has {{plots}} plots now.",
+   "{{name}} spent the night turning soil. There's room for another gardener."
+  ],
+  "report.starved": [
+   "{{name}} went without food for too long and didn't make it through the week.",
+   "Weakened from hunger, {{name}} passed away."
+  ],
+  "report.tattle_theft": [
+   "{{accuser}} pulled you aside. They say {{accused}} has been stealing food.",
+   "{{accuser}} swears they saw {{accused}} sneaking out of the pantry."
+  ],
+  "report.became_friends": [
+   "{{a}} and {{b}} have been spending a lot of time together.",
+   "{{a}} and {{b}} seem close now."
+  ],
+  "report.became_enemies": [
+   "{{a}} and {{b}} can't stand each other anymore.",
+   "{{a}} won't even look at {{b}} now.",
+   "{{a}} will tell anyone that {{b}} is no good.",
+   "{{a}} has steam coming out of their ears whenever {{b}} speaks.",
+   "{{b}} says they would rather be possessed than spend another week around {{a}}."
+  ],
+  "report.claim_selfish": [
+   "{{name}} is convinced {{other}} only cares about themselves.",
+   "{{name}} warns you {{other}} would sell any of you out for a meal."
+  ],
+  "report.claim_volatile": [
+   "{{name}} says {{other}} is a ticking time bomb. One bad week and they'll snap.",
+   "{{name}} keeps away from {{other}}. \"You've seen their temper.\"",
+   "{{name}} says it's only a matter of time before {{other}} hurts someone.",
+   "{{name}} says they feel unsafe around {{other}}."
+  ],
+  "report.claim_skeptic": [
+   "{{name}} says {{other}} doesn't trust anyone here, and it's poisoning the farm.",
+   "{{name}} complains that {{other}} always second-guesses you.",
+   "{{name}} says {{other}} is planting seeds of doubt in others."
+  ],
+  "report.claim_withdrawn": [
+   "{{name}} says {{other}} creeps them out. Never says a word, just watches.",
+   "{{name}} says {{other}} keeps to themselves too much. \"Are they hiding something?\"",
+   "{{name}} says {{other}} has a staring problem..."
+  ],
+  "report.claim_social": [
+   "{{name}} says {{other}} is all talk. Friendly to your face, that's all.",
+   "{{name}} warns you {{other}} tells everyone what they want to hear."
+  ],
+  "report.claim_driven": [
+   "{{name}} says if it was up to {{other}}, they would manage this farm by themselves",
+   "{{name}} thinks {{other}} cares more about the work than people."
+  ],
+  "report.claim_intelligent": [
+   "{{name}} says {{other}} thinks they're smarter than the rest of you.",
+   "{{name}} doesn't trust {{other}}. \"They just think they're soooo smart\""
+  ],
+  "report.suspect_sick": [
+   "{{name}} thinks something has gotten into {{other}}.",
+   "{{name}} won't sit near {{other}} anymore. \"I can just tell something is wrong.\"",
+   "{{name}} pulled you aside. Something's off about {{other}}, they say.",
+   "{{name}} says {{other}} isn't themselves anymore."
+  ],
+  "report.faction": [
+   "{{name}} has been gathering people to their side. The farm feels split.",
+   "{{name}} have been talking about you to people. The resident seem wary of you."
+  ],
+  "report.lecture": [
+   "{{name}} spent the whole shift correcting {{other}}.",
+   "{{other}} looked ready to snap after {{name}}'s lecture.",
+   "{{other}} says they can't stand to work with {{name}}",
+   "\"They think they know better.\""
+  ],
+  "report.nerd_breakthrough": [
+   "{{name}} worked alone all week and found something useful."
+  ],
+  "report.rivalry": [
+   "{{a}} and {{b}} turned the work into a competition.",
+   "{{a}} and {{b}} tried to outdo each other all week."
+  ],
+  "report.collapse": [
+   "{{name}} worked until they collapsed. They need rest.",
+   "{{name}} is exhausted.",
+   "{{name}} dozed off standing up during mass."
+  ],
+  "report.slipped_away": [
+   "% {{name}} is gone. They left in the night without a word.",
+   "They took {{amount}} meals with them."
+  ],
+  "report.comfort": [
+   "{{name}} sat with {{other}} until they calmed down.",
+   "{{other}} was shaking. {{name}} stayed with them through the night.",
+   "{{other}} could not stop crying until {{name}} came by to sit with them."
+  ],
+  "report.shared_food": [
+   "{{name}} gave {{other}} their dinner. {{name}} went to bed hungry instead.",
+   "{{name}} wouldn't let {{other}} go without. They gave up their own meal."
+  ],
+  "report.bonded": [
+   "{{a}} and {{b}} stayed up late talking.",
+   "You heard {{a}} and {{b}} laughing in the dark.",
+   "{{a}} and {{b}} spent the night talking about their childhood.",
+   "{{a}} says they have more in common with {{b}} than you would expect.",
+   "{{a}} taught {{b}} a new card game, they stayed up late playing and whispering to each other.",
+   "{{a}} and {{b}} were seen outside sharing a cigarette.",
+   "{{a}} and {{b}} been repeating a joke only they understand all week.",
+   "{{a}} fell asleep next to {{b}}'s bed tonihgt."
+  ],
+  "report.defended": [
+   "{{name}} stood up for {{other}}. \"They'd never do that.\"",
+   "{{name}} wouldn't hear a word against {{other}}."
+  ],
+  "report.night_watch": [
+   "{{name}} kept a sharp watch all night.",
+   "Nothing got past {{name}} last night."
+  ],
+  "report.guard_asleep": [
+   "{{name}} fell asleep on watch.",
+   "{{name}} took an extra-long bathroom break while keeping guard last night."
+  ],
+  "report.rumour": [
+   "{{name}} made sure everyone heard about {{news}}.",
+   "Thanks to {{name}}, the whole farm is talking about {{news}}.",
+   "By breakfast, {{name}} had told everyone about {{news}}."
+  ],
+  "report.rumour_few": [
+   "{{name}} couldn't stop talking about {{news}}.",
+   "{{name}} kept bringing up {{news}} at dinner.",
+   "There's hardly anyone left to tell, but {{name}} still went on about {{news}}.",
+   "{{name}} wouldn't let anyone forget about {{news}}.",
+   "{{name}} spent the whole evening on {{news}}."
+  ],
+  "report.grief": [
+   "{{name}} hasn't stopped crying since losing {{other}}.",
+   "{{name}} took the loss of {{other}} hard.",
+   "Ever since {{other}} went away, you notice that {{name}} has been looking weak"
+  ],
+  "report.closing_in": [
+   "{{name}} says part of them wishes it would just take them",
+   "{{name}} says there's nobody left out there. Nobody it hasn't reached.",
+   "{{name}} stopped counting the weeks. \"What's the point?\""
+  ],
+  "report.forager_hurt": [
+   "{{name}} came back limping, carrying {{amount}} meals.",
+   "They need {{days}} days off their feet.",
+   "{{name}} twisted an ankle on the road, but made it back.",
+   "{{amount}} meals. No work for {{days}} days.",
+   "{{name}} came home bleeding from a cut on their arm.",
+   "They brought {{amount}} meals. {{days}} days to heal.",
+   "{{name}} took a fall on the way home, but held on to the bag.",
+   "{{amount}} meals. {{days}} days of rest, at least.",
+   "A dog bit {{name}} on the road. They still got home with {{amount}} meals",
+   "They need {{days}} days to heal."
+  ],
+  "report.food_stolen_bold": [
+   "Whoever is stealing isn't even hiding it now. {{amount}} meals gone.",
+   "The thief is getting greedy. {{amount}} meals vanished overnight.",
+   "A whole shelf of the pantry is empty. {{amount}} meals, gone.",
+   "{{amount}} meals missing. The thief is getting bolder.",
+   "Someone took {{amount}} meals. They know nobody will stop them."
+  ],
+  "report.green_thumb": [
+   "{{name}} has a feel for the soil now. The garden will give more.",
+   "{{name}} knows every row of the garden by heart.",
+   "After weeks in the dirt, {{name}} has become a real gardener.",
+   "{{name}} worked out which plants like shade. The harvest will grow.",
+   "The garden loves {{name}}. Everything they plant comes up strong."
+  ],
+  "report.raid_beaten": [
+   "The raiders came in the night. {{name}} held them off.",
+   "Shouts at the fence. {{name}} drove the raiders away.",
+   "{{name}} fought off the raiders, barely.",
+   "The raiders tried the gate. {{name}} sent them running.",
+   "{{name}} stood their ground. The raiders left empty-handed."
+  ],
+  "report.raid_beaten_well": [
+   "The raiders took one look at {{name}} and ran.",
+   "{{name}} handled the raiders like it was nothing. A born guard.",
+   "Three raiders came. {{name}} sent all three running, unhurt.",
+   "{{name}} was waiting for them. The raiders never got past the gate.",
+   "Nobody gets past {{name}}. The raiders learned that the hard way."
+  ],
+  "report.raid_lost": [
+   "The raiders overpowered {{name}}. They took {{amount}} meals.",
+   "{{name}} didn't survive the raid. {{amount}} meals were taken.",
+   "The raiders cut {{name}} down at the gate and took {{amount}} meals.",
+   "{{name}} fought alone and lost. The raiders left with {{amount}} meals.",
+   "You found {{name}} by the gate at dawn. {{amount}} meals were gone."
+  ],
+  "report.raid_unguarded": [
+   "Nobody was on guard. The raiders walked in and took {{amount}} meals.",
+   "With no guard, the raiders helped themselves. {{amount}} meals gone.",
+   "The raiders found the gate unguarded. They took {{amount}} meals.",
+   "No one stopped the raiders. {{amount}} meals are gone.",
+   "The raiders came and went as they pleased. {{amount}} meals lost."
+  ],
+  "report.ultimatum": [
+   "{{names}} want {{target}} gone by the next mass, or they leave.",
+   "{{names}} have had enough of {{target}}. It's them or {{target}}.",
+   "{{names}} will leave at the next mass if {{target}} is still here.",
+   "{{names}} gave you a choice. {{target}} goes, or they do.",
+   "{{names}} packed their bags. Cast out {{target}}, or they're gone."
+  ],
+  "report.ultimatum_met": [
+   "With {{target}} gone, {{names}} decided to stay.",
+   "{{names}} got what they wanted. They're staying.",
+   "{{names}} unpacked their bags.",
+   "{{target}} is gone. {{names}} seem satisfied, for now.",
+   "{{names}} nodded at you this morning. They're staying."
+  ],
+  "report.ultimatum_left": [
+   "{{names}} kept their word. They left in the night.",
+   "{{target}} is still here, so {{names}} are gone.",
+   "{{names}} walked out the gate and didn't look back.",
+   "You chose {{target}}. {{names}} left before dawn.",
+   "{{names}} took their things and left. The farm feels empty."
+  ],
+  "report.wave_warning": [
+   "The dream comes back. {{days}} masses left.",
+   "You count the masses on the kitchen wall. {{days}} to go.",
+   "The crows sit on the roof all week now. {{days}} masses left."
+  ],
+  "report.wave_tomorrow": [
+   "The next mass is the twentieth.",
+   "One more mass."
+  ],
+  "report.wave_arrived": [
+   "The twentieth mass."
+  ],
+  "report.went_hungry": [
+   "{{names}} went to bed hungry."
+  ],
+  "report.refused_work": [
+   "\"Why should I, when nobody cares about me?\"",
+   "Testing the waters, {{name}} has skipped their duties this week",
+   "{{name}} has seemed resentful lately, and this week they refused to work"
+  ],
+  "report.stash_found": [
+   "A stash of {{amount}} meals was found under {{name}}'s bed."
+  ],
+  "report.own_supplies": [
+   "{{name}} skipped dinner, but somehow didn't seem hungry.",
+   "{{name}} looks completley fine, despite not touching their plate all week.",
+   "You notice that {{name}} stays around for the end of dinner. Scraping leftovers from other people's plate",
+   "You notice {{name}} has been keeping a box underneath their bed"
+  ],
+  "report.full_house": [
+   "Six of you live on the farm, two to a room. They chose to follow you here. They trust you.",
+   "There is no test for it. There is only what you see, and what they tell you."
+  ],
+  "report.sign_insomnia": [
+   "{{name}} didn't sleep. Every time you woke, they were sitting up.",
+   "{{name}} lay with their eyes open all night.",
+   "{{name}} paced the room until the birds started."
+  ],
+  "report.sign_nonsense": [
+   "At supper, {{name}} said grace in a language nobody knows.",
+   "{{name}} talked to you for an hour. None of it added up.",
+   "{{name}} prayed out loud at mass. The words came out backwards."
+  ],
+  "report.sign_irritable": [
+   "{{name}} threw a cup at the wall because the water was cold.",
+   "{{name}} told you to shut up. You hadn't said anything.",
+   "{{name}} slammed the door so hard the window cracked."
+  ],
+  "report.sign_itching": [
+   "{{name}} scratched their arms raw.",
+   "There's blood under {{name}}'s fingernails. From scratching.",
+   "{{name}} couldn't stop scratching the back of their neck."
+  ],
+  "report.sign_pouting": [
+   "{{name}} sulked all evening and wouldn't say why.",
+   "{{name}} turned their back to you and stayed that way.",
+   "{{name}} answered everything you said with a shrug."
+  ],
+  "report.sign_sunburn": [
+   "{{name}}'s face is burnt red. It hurts them to smile.",
+   "{{name}} is peeling. Their neck is raw from the sun.",
+   "{{name}} winced every time the blanket touched their shoulders."
+  ],
+  "report.sign_confirmed": [
+   "The old texts name another sign\\: {{symptom}}.",
+   "There's more in them. You haven't found it yet.",
+   "That's all of them. Anything else is just people being people."
+  ],
+  "report.strip_found": [
+   "{{name}} found a relic in the ruins of a roadside shrine.",
+   "{{name}} came back with a relic. They won't say where they got it."
+  ],
+  "report.room_complaint": [
+   "{{name}} asked not to share a room with {{other}} again.",
+   "{{name}} slept downstairs rather than next to {{other}}.",
+   "{{name}} and {{other}} argued about the window until three in the morning."
+  ],
+  "report.you_died": [
+   "You don't wake up as yourself.",
+   "It had been in you for weeks. Somebody tried to tell you, or nobody did.",
+   "The others are glad to see you up. They don't notice anything different."
+  ],
+  "report.you_starved": [
+   "There has been nothing to eat for weeks.",
+   "You lie down to rest for a minute, and don't get up."
+  ],
+  "report.wave_end": [
+   "The rite was never finished.",
+   "At the twentieth mass they are all in their seats, smiling at you, waiting for you to begin."
+  ],
+  "report.rite_failed": [
+   "At the end of the third mass {{name}} rang the bell, and it cracked down the middle.",
+   "{{name}} looked at the crack for a long time. Then they smiled at you."
+  ],
+  "talk.talk_open": [
+   "% {{name}}: Make it quick. I've got things to do.",
+   "% {{name}}: What do you need. I'm listening.",
+   "% {{name}}: You came to the right person.",
+   "% {{name}}: Oh, it's you. Good. I was hoping you'd stop by.",
+   "% {{name}}: Anything you need. Really, anything.",
+   "% {{name}}: You look tired. Sit, sit. What can I do.",
+   "% {{name}}: Keep your voice down. People listen.",
+   "% {{name}}: I was hoping you'd come. Something's not right around here.",
+   "% {{name}}: Did you hear that just now? No. Never mind. What is it.",
+   "- Seen anything odd?",
+   "- How do I seem to you?",
+   "- Shoot.",
+   "- Never mind."
+  ],
+  "talk.news_sign": [
+   "% {{name}}: {{other}} doesn't sleep. I hear them up all night.",
+   "% {{name}}: Every time I wake up, {{other}} is sitting on the edge of their bed. Eyes open.",
+   "% {{name}}: {{other}} talks and none of it adds up. Words in the wrong order.",
+   "% {{name}}: {{other}} prayed at supper. I couldn't follow a word of it.",
+   "% {{name}}: {{other}} bit my head off over a spoon.",
+   "% {{name}}: Say good morning to {{other}} and see what you get back.",
+   "% {{name}}: {{other}} has scratched their arms raw.",
+   "% {{name}}: {{other}} can't stop scratching. Their neck is red with it.",
+   "% {{name}}: {{other}} has been sulking all week. Won't say why.",
+   "% {{name}}: {{other}} sat at the back with their lip out the whole mass.",
+   "% {{name}}: {{other}} is burnt red. Peeling, even.",
+   "% {{name}}: Have you seen {{other}}'s face? Like they've been standing in an oven.",
+   "% {{name}}: I'm sure it's nothing, though.",
+   "% {{name}}: I didn't want to say. I'm sure they're fine.",
+   "% {{name}}: I'd keep an eye on them. On all of them.",
+   "% {{name}}: Don't say I didn't tell you.",
+   "% {{name}}: Just so you know who you're dealing with.",
+   "% {{name}}: I'm only telling you what I saw."
+  ],
+  "talk.news_nothing": [
+   "% {{name}}: Nothing worth your time.",
+   "% {{name}}: No. I'd say if there were.",
+   "% {{name}}: Nothing yet. That's what worries me.",
+   "% {{name}}: It's quiet. Too quiet, if you want my opinion.",
+   "% {{name}}: Nothing. Nothing at all.",
+   "% {{name}}: Can't say I have."
+  ],
+  "talk.news_all_well": [
+   "Everyone's doing so well. You'd be proud of them.",
+   "No, nothing. Everyone seems happy enough.",
+   "All fine. I wouldn't worry about a thing."
+  ],
+  "talk.news_move": [
+   "And I'd sleep better in a different room. Away from {{mate}}.",
+   "Could you put me somewhere else? Not with {{mate}}.",
+   "I don't want to share a room with {{mate}} anymore."
+  ],
+  "talk.you_sign": [
+   "% {{name}}: You don't sleep anymore. I see your light on.",
+   "% {{name}}: You were up again last night. All night.",
+   "% {{name}}: You don't make sense lately. Halfway through a sentence you lose it.",
+   "% {{name}}: Last week you said grace backwards. Nobody wanted to tell you.",
+   "% {{name}}: You snapped at all of us after mass.",
+   "% {{name}}: People are scared to talk to you. You've got a temper now.",
+   "% {{name}}: You've been scratching. Look at your arms.",
+   "% {{name}}: Your wrists are raw. From scratching, I think.",
+   "% {{name}}: You've been sulking for weeks.",
+   "% {{name}}: You hardly look at anyone. Like a child who's been told no.",
+   "% {{name}}: You're burnt. Your neck is red.",
+   "% {{name}}: Your face is peeling. Have you been out in the sun?",
+   "% {{name}}: Maybe it's nothing. Maybe it isn't.",
+   "% {{name}}: I'd get that looked at, if I were you."
+  ],
+  "talk.you_fine": [
+   "% {{name}}: You seem fine. I'd tell you otherwise.",
+   "% {{name}}: Nothing I've noticed.",
+   "% {{name}}: You look wonderful. Really.",
+   "% {{name}}: Better than any of us. Don't worry about it.",
+   "% {{name}}: Fine, as far as I can tell. For now.",
+   "% {{name}}: You look alright. I've been watching."
+  ],
+  "talk.news_nobody": [
+   "I don't see much of anyone. Ask someone who does.",
+   "I keep to myself. I couldn't tell you."
+  ],
+  "tutorial.tip_door": [
+   "Some mornings, seekers come to your door asking to join. You can admit or deny them from the farm",
+   "Any of them could be carrying it. There's no way to be sure",
+   "Watch them while they talk. It shows itself, though most of its signs have ordinary causes too"
+  ],
+  "tutorial.tip_command": [
+   "Open the folder to see who sleeps where and give everyone a job for the week.",
+   "GARDEN grows food. FORAGE sends them away for 2 weeks to bring food back. STUDY works toward the rite, and reveals the other signs.",
+   "ask what they've seen, how you seem, or shoot them.",
+   "gardeners scratch, those who study pout, foragers come home sunburnt. A sign nobody's week explains is real.",
+   "You only see the signs of whoever slept beside you. For everyone else, you have to ask, and each of them bends the truth their own way.",
+   "Swap beds in the folder. From its third mass, it reaches whoever shares the room, and whoever works the same job two weeks running."
+  ],
+  "tutorial.tip_infected": [
+   "Someone on your farm is possessed. It will kill them within seven masses, and it will reach whoever shares their room."
+  ],
+  "tutorial.tip_no_guard": [
+   "If there's no guard stationed, people might slip in"
+  ],
+  "tutorial.tip_lab": [
+   "To get the bell, set one person's job to PILGRIM. The trip takes 3 weeks."
+  ],
+  "tutorial.tip_synth": [
+   "The rite is ready. Set someone to RITE. It takes three masses in a row, and it fails if they're possessed."
+  ],
+  "warnings.not_enough_food": [
+   "Not everyone is guaranteed to be fed!"
+  ],
+  "warnings.too_many_gardeners": [
+   "Only {{plots}} plots on the farm: extra hands won't help!"
+  ],
+  "warnings.ultimatum": [
+   "{{ultimatum_by}} want {{ultimatum_target}} gone by mass."
+  ]
+ },
+ "misfit": {
+  "report.poor_harvest": [
+   "Maggots were seen on the farm, infested crops had to be thrown out",
+   "The soil was tired, the harvest came up thin",
+   "Temperatures on the plot fell below zero,",
+   "{{name}} could only come up with {{amount}} meals",
+   "{{name}} didn't make an effort to irrigate the plot properly",
+   "{{name}} tripped and fell while working the plot",
+   "they only managed to produce {{amount}} meals tonight",
+   "{{name}} spotted a crow eating away at vegetables at the plot",
+   "{{name}} reported newly grown vegetables present a weird color",
+   "unsure if they are edible, they threw this night's batch out"
+  ],
+  "report.forager_returned": [
+   "Seems the residents of the farm will be having a hearty meal.",
+   "It seems the disease is spreading with no end in sight."
+  ],
+  "report.infected": [
+   "{{name}} was by {{from}}'s side at the end. Now they're sick too.",
+   "{{name}} has the same cough {{from}} had.",
+   "{{from}}'s body was found by {{name}}",
+   "{{name}}'s eyes have become yellow"
+  ],
+  "report.no_guard": [
+   "No one kept watch last night."
+  ],
+  "report.nobody_came": [
+   "Luckily, no one came to the fence.",
+   "The night passed quietly. Nobody tried to get in.",
+   "Nobody came. This time."
+  ],
+  "report.quiet_road": [
+   "The road is empty. No one will come to the door today.",
+   "No footsteps on the road. Nobody is coming today.",
+   "Nobody is out there today. Or nobody left to come.",
+   "The road stays empty. No visitors today."
+  ],
+  "report.food_rotted": [
+   "Mold got into the stores. {{amount}} meals had to be thrown out.",
+   "Some of the stored food had gone grey and soft. {{amount}} meals lost.",
+   "Too much food, not enough cold. {{amount}} meals rotted."
+  ],
+  "report.winter_soon": [
+   "The nights are getting colder. Winter is two days away.",
+   "Frost on the fence posts this morning. Winter's coming in two days."
+  ],
+  "report.winter_tomorrow": [
+   "Winter starts tomorrow. For {{length}} days the garden will give half.",
+   "The first snow. For {{length}} days the garden will barely grow."
+  ],
+  "report.winter_ends": [
+   "The thaw is coming. Winter ends tomorrow.",
+   "Meltwater in the gutters. The cold is breaking."
+  ],
+  "report.blight": [
+   "Grey fuzz all over one of the plots. Nothing will grow there for {{nights}} nights.",
+   "The fungus got into the garden. One plot is dead for {{nights}} nights."
+  ],
+  "report.blight_gone": [
+   "The blighted plot is clean again.",
+   "New shoots in the dead plot. It's growing again."
+  ],
+  "report.soil_tired": [
+   "{{name}} says the soil is worn out. A plot needs to rest.",
+   "The garden is giving less every night. The soil needs a break."
+  ],
+  "report.farm_full": [
+   "Every bed is taken. Nobody else can be let in."
+  ],
+  "report.slipped_in": [
+   "{{name}} slipped in while everyone slept.",
+   "Through a hole in the electric fence, a new resident has entered",
+   "{{name}} has apologized for the damage, promising to work on the farm",
+   "A new person appeared on the farm.",
+   "{{name}} somehow climbed the electric fence, with bruised hands to show for it"
+  ],
+  "report.lost_alone": [
+   "You are the only one left.",
+   "By yourself, you can't possibly maintain the farm.",
+   "Soon enough, the rot came for you...",
+   "Through the air you breathe or the water you drink, who's to say.",
+   "By the time you realized, it was too late to do anything about it.",
+   "Take comfort in the fact you were never likely to survive at all...",
+   "The rot takes you, one way or another."
+  ],
+  "report.research_0": [
+   "You feel lost in the material, swarmed with no understanding in sight.",
+   "This seems like a task for the smartest people, you are doubting if you have any chance",
+   "This material seems like a mess of words and symbols",
+   "All of this material just reads as nonsense to you"
+  ],
+  "report.lab_returned": [
+   "{{name}} came back from the chapel with the bell wrapped in a coat."
+  ],
+  "report.lab_lost": [
+   "{{name}} never came back from the chapel."
+  ],
+  "report.food_stolen": [
+   "When tallying the food this morning, you realize {{amount}} meals have dissappeared."
+  ],
+  "report.fight": [
+   "This argument escelated into a fight",
+   "{{a}} and {{b}} got into an argument over love",
+   "In a heart to heart, {{a}} and {{b}} realized they developed feelings for the same resident",
+   "Naturally, the only way to resolve this issue was via a brawl.",
+   "Their brawl ended in a tie.",
+   "The residents gathered around {{a}} and {{b}}"
+  ],
+  "report.fight_killed": [
+   "The residents gathered around {{killer}} and {{name}}",
+   "{{killer}} threw a punch, immeadiatly knocking {{name}} down"
+  ],
+  "report.ration_needed": [
+   "There is not enough food to feed everyone. {{count}} resident(s) must go without."
+  ],
+  "report.bed_built": [
+   "{{name}} spent the night hammering and sawing. The farm now has an extra bed!",
+   "Working through the night, {{name}} managed to construct a new bed using the scavenged materials.",
+   "The sound of hammer to nail has kept some of the resident up tonight",
+   "{{name}} stayed up building a bed for a potential visitor"
+  ],
+  "report.plot_built": [
+   "{{name}} dug and fenced a new garden plot. The farm has {{plots}} plots now.",
+   "{{name}} spent the night turning soil. There's room for another gardener."
+  ],
+  "report.became_enemies": [
+   "{{a}} has steam coming out of their ears whenever {{b}} speaks."
+  ],
+  "report.claim_selfish": [
+   "{{name}} caught {{other}} talking smack behind their back."
+  ],
+  "report.claim_intelligent": [
+   "{{name}} doesn't trust {{other}}. \"They just think they're soooo smart\""
+  ],
+  "report.faction": [
+   "{{name}} have been talking about you to people. The resident seem wary of you."
+  ],
+  "report.lecture": [
+   "{{name}} spent the whole shift correcting {{other}}."
+  ],
+  "report.bonded": [
+   "{{a}} and {{b}} been repeating a joke only they understand all week.",
+   "{{a}} fell asleep next to {{b}}'s bed tonihgt."
+  ],
+  "report.night_watch": [
+   "{{name}} kept a sharp watch all night.",
+   "Nothing got past {{name}} last night."
+  ],
+  "report.guard_asleep": [
+   "{{name}} fell asleep on watch.",
+   "{{name}} took an extra-long bathroom break while keeping guard last night."
+  ],
+  "report.forager_hurt": [
+   "{{name}} came back limping, carrying {{amount}} meals.",
+   "They need {{days}} days off their feet.",
+   "{{name}} twisted an ankle on the road, but made it back.",
+   "{{amount}} meals. No work for {{days}} days.",
+   "{{name}} came home bleeding from a cut on their arm.",
+   "They brought {{amount}} meals. {{days}} days to heal.",
+   "{{name}} took a fall on the way home, but held on to the bag.",
+   "{{amount}} meals. {{days}} days of rest, at least.",
+   "A dog bit {{name}} on the road. They still got home with {{amount}} meals",
+   "They need {{days}} days to heal."
+  ],
+  "report.raid_beaten": [
+   "The raiders came in the night. {{name}} held them off.",
+   "Shouts at the fence. {{name}} drove the raiders away.",
+   "{{name}} fought off the raiders, barely.",
+   "The raiders tried the gate. {{name}} sent them running.",
+   "{{name}} stood their ground. The raiders left empty-handed."
+  ],
+  "report.raid_beaten_well": [
+   "The raiders took one look at {{name}} and ran.",
+   "{{name}} handled the raiders like it was nothing. A born guard.",
+   "Three raiders came. {{name}} sent all three running, unhurt.",
+   "{{name}} was waiting for them. The raiders never got past the gate.",
+   "Nobody gets past {{name}}. The raiders learned that the hard way."
+  ],
+  "report.raid_lost": [
+   "The raiders overpowered {{name}}. They took {{amount}} meals.",
+   "{{name}} didn't survive the raid. {{amount}} meals were taken.",
+   "The raiders cut {{name}} down at the gate and took {{amount}} meals.",
+   "{{name}} fought alone and lost. The raiders left with {{amount}} meals.",
+   "You found {{name}} by the gate at dawn. {{amount}} meals were gone."
+  ],
+  "report.raid_unguarded": [
+   "Nobody was on guard. The raiders walked in and took {{amount}} meals.",
+   "With no guard, the raiders helped themselves. {{amount}} meals gone.",
+   "The raiders found the gate unguarded. They took {{amount}} meals.",
+   "No one stopped the raiders. {{amount}} meals are gone.",
+   "The raiders came and went as they pleased. {{amount}} meals lost."
+  ],
+  "report.ultimatum": [
+   "{{names}} packed their bags. Cast out {{target}}, or they're gone."
+  ],
+  "report.ultimatum_met": [
+   "{{names}} unpacked their bags."
+  ],
+  "report.refused_work": [
+   "\"Why should I, when nobody cares about me?\"",
+   "Testing the waters, {{name}} has skipped their duties this week"
+  ],
+  "report.own_supplies": [
+   "{{name}} looks completley fine, despite not touching their plate all week."
+  ],
+  "report.strip_found": [
+   "{{name}} found a relic in the ruins of a roadside shrine.",
+   "{{name}} came back with a relic. They won't say where they got it."
+  ],
+  "report.room_complaint": [
+   "{{name}} asked not to share a room with {{other}} again.",
+   "{{name}} slept downstairs rather than next to {{other}}.",
+   "{{name}} and {{other}} argued about the window until three in the morning."
+  ],
+  "talk.talk_open": [
+   "% {{name}}: Make it quick. I've got things to do."
+  ],
+  "tutorial.tip_door": [
+   "Some mornings, seekers come to your door asking to join. You can admit or deny them from the farm",
+   "Any of them could be carrying it. There's no way to be sure",
+   "Watch them while they talk. It shows itself, though most of its signs have ordinary causes too"
+  ],
+  "tutorial.tip_no_guard": [
+   "If there's no guard stationed, people might slip in"
+  ],
+  "tutorial.tip_lab": [
+   "To get the bell, set one person's job to PILGRIM. The trip takes 3 weeks."
+  ]
+ }
+}

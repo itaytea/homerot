@@ -7,14 +7,13 @@ extends Control
 
 const FADE_TIME := 0.6
 const DEATH_HOLD := 2.0        # Seconds of black while the death sound starts, before a night where someone died
-const DEATH_EVENTS := ["died", "starved", "fight_killed", "forager_lost", "lab_lost", "raid_lost"]
+const DEATH_EVENTS := ["died", "starved", "fight_killed", "forager_lost", "lab_lost", "raid_lost", "you_died", "you_starved"]
 const MENU_SCENE := "res://Scenes/main_menu.tscn"
 
 @onready var holder: Control = $StageHolder
 @onready var _fade: ColorRect = $FadeLayer/Fade
 
 var _scenes := {
-	GameState.Stage.ADMISSION: preload("res://Scenes/Admission.tscn"),
 	GameState.Stage.COMMAND: preload("res://Scenes/Command.tscn"),
 	GameState.Stage.CONSEQUENCES: preload("res://Scenes/Consequences.tscn"),
 }
@@ -25,6 +24,7 @@ var _pending: Node            # Scene waiting to be shown once the screen is bla
 var _fading := false
 var _death_hold := false      # Next fade holds on black with the death sound
 var _visitors_arrive := false # Next fade plays footsteps coming to the door
+var _spores: Control          # Drifting spores over the stages (hidden on game over / win)
 
 
 func _ready() -> void:
@@ -39,6 +39,14 @@ func _ready() -> void:
 	dread_overlay.set_script(preload("res://Scripts/UI/dread_overlay.gd"))
 	dread_layer.add_child(dread_overlay)
 	add_child(dread_layer)
+	# Spores drift over every stage (more with infection and dread), under the dread border
+	var spore_layer := CanvasLayer.new()
+	spore_layer.layer = 4
+	_spores = Control.new()
+	_spores.set_script(preload("res://Scripts/UI/spores.gd"))
+	_spores.size = Vector2(240, 135)
+	spore_layer.add_child(_spores)
+	add_child(spore_layer)
 	_fade.color.a = 1.0          # Start black, fade in to the first scene
 	Tutorial.runs_started += 1   # From the second run on, no intro and no tips
 	GameState.start_new_run()
@@ -52,10 +60,12 @@ func _on_stage_changed(stage: int) -> void:
 
 
 func _on_game_over(_reason: String, _days: int) -> void:
+	_spores.hide()
 	_show(_game_over_scene.instantiate())
 
 
 func _on_game_won(_day: int) -> void:
+	_spores.hide()
 	_show(_win_scene.instantiate())
 
 

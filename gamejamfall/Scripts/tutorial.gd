@@ -5,6 +5,7 @@ extends Node
 ## Usage from a stage:  await Tutorial.tip("door")
 ## While a tip is up it blocks clicks to the screen underneath.
 
+const HEADING_FONT := preload("res://Ithaca-LVB75.ttf")   # Size 16 text; everything at 8 is Tiny5 (the project font)
 const TIPS: DialogueResource = preload("res://Dialogue/tutorial.dialogue")
 const BOX_TEXTURE := preload("res://Sprites/base_name_textbox.png")
 const DIALOGUE_BOX := preload("res://Scripts/UI/dialogue_box.gd")
@@ -50,6 +51,7 @@ func _ready() -> void:
 	title.text = "TIP"
 	title.position = Vector2(6, 2)
 	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_font_override("font", HEADING_FONT)        # Big text keeps Ithaca (pixel-perfect at 16)
 	title.add_theme_color_override("font_color", TEXT_COLOR)
 	panel.add_child(title)
 

@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" format=3 uid="uid://b7tiny5smallv"]
+
+[ext_resource type="FontFile" uid="uid://oqbilscwfysu" path="res://Tiny5-Regular.ttf" id="1_tiny5"]
+
+[resource]
+base_font = ExtResource("1_tiny5")
+spacing_top = -1
+spacing_bottom = -1

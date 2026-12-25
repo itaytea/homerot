@@ -1,0 +1,125 @@
+# Conversations on the Command screen (TALK on someone's card). See Scripts/UI/talk_box.gd.
+# Values: {{name}} (who you're talking to), trait (their honesty: selfish, pleaser, paranoid),
+# and for answers: {{other}} (who they're talking about), symptom, {{mate}} (their roommate).
+# Their manner should hint at their honesty without naming it.
+# The answers must match ASK_NEWS, ASK_YOU and ASK_SHOOT in talk_box.gd.
+
+~ talk_open
+if trait == "selfish"
+	% {{name}}: Make it quick. I've got things to do.
+	% {{name}}: What do you need. I'm listening.
+	% {{name}}: You came to the right person.
+elif trait == "pleaser"
+	% {{name}}: Oh, it's you. Good. I was hoping you'd stop by.
+	% {{name}}: Anything you need. Really, anything.
+	% {{name}}: You look tired. Sit, sit. What can I do.
+else
+	% {{name}}: Keep your voice down. People listen.
+	% {{name}}: I was hoping you'd come. Something's not right around here.
+	% {{name}}: Did you hear that just now? No. Never mind. What is it.
+- Seen anything odd?
+- How do I seem to you?
+- Shoot.
+- Never mind.
+=> END
+
+# They tell you {{other}} showed a sign. True, or made up: it depends on them.
+~ news_sign
+if symptom == "insomnia"
+	% {{name}}: {{other}} doesn't sleep. I hear them up all night.
+	% {{name}}: Every time I wake up, {{other}} is sitting on the edge of their bed. Eyes open.
+elif symptom == "nonsense"
+	% {{name}}: {{other}} talks and none of it adds up. Words in the wrong order.
+	% {{name}}: {{other}} prayed at supper. I couldn't follow a word of it.
+elif symptom == "irritable"
+	% {{name}}: {{other}} bit my head off over a spoon.
+	% {{name}}: Say good morning to {{other}} and see what you get back.
+elif symptom == "itching"
+	% {{name}}: {{other}} has scratched their arms raw.
+	% {{name}}: {{other}} can't stop scratching. Their neck is red with it.
+elif symptom == "pouting"
+	% {{name}}: {{other}} has been sulking all week. Won't say why.
+	% {{name}}: {{other}} sat at the back with their lip out the whole mass.
+else
+	% {{name}}: {{other}} is burnt red. Peeling, even.
+	% {{name}}: Have you seen {{other}}'s face? Like they've been standing in an oven.
+if trait == "pleaser"
+	% {{name}}: I'm sure it's nothing, though.
+	% {{name}}: I didn't want to say. I'm sure they're fine.
+elif trait == "paranoid"
+	% {{name}}: I'd keep an eye on them. On all of them.
+	% {{name}}: Don't say I didn't tell you.
+else
+	% {{name}}: Just so you know who you're dealing with.
+	% {{name}}: I'm only telling you what I saw.
+=> END
+
+~ news_nothing
+if trait == "selfish"
+	% {{name}}: Nothing worth your time.
+	% {{name}}: No. I'd say if there were.
+elif trait == "paranoid"
+	% {{name}}: Nothing yet. That's what worries me.
+	% {{name}}: It's quiet. Too quiet, if you want my opinion.
+else
+	% {{name}}: Nothing. Nothing at all.
+	% {{name}}: Can't say I have.
+=> END
+
+# A pleaser covering for a friend: they saw something, and they won't say.
+~ news_all_well
+% {{name}}: Everyone's doing so well. You'd be proud of them.
+% {{name}}: No, nothing. Everyone seems happy enough.
+% {{name}}: All fine. I wouldn't worry about a thing.
+=> END
+
+# Added after their answer when they'd rather not share a room with {{mate}}
+# (they can't stand them, or they saw a sign on them; they don't say which).
+~ news_move
+% {{name}}: And I'd sleep better in a different room. Away from {{mate}}.
+% {{name}}: Could you put me somewhere else? Not with {{mate}}.
+% {{name}}: I don't want to share a room with {{mate}} anymore.
+=> END
+
+# About you: they say you showed a sign (a pleaser never does).
+~ you_sign
+if symptom == "insomnia"
+	% {{name}}: You don't sleep anymore. I see your light on.
+	% {{name}}: You were up again last night. All night.
+elif symptom == "nonsense"
+	% {{name}}: You don't make sense lately. Halfway through a sentence you lose it.
+	% {{name}}: Last week you said grace backwards. Nobody wanted to tell you.
+elif symptom == "irritable"
+	% {{name}}: You snapped at all of us after mass.
+	% {{name}}: People are scared to talk to you. You've got a temper now.
+elif symptom == "itching"
+	% {{name}}: You've been scratching. Look at your arms.
+	% {{name}}: Your wrists are raw. From scratching, I think.
+elif symptom == "pouting"
+	% {{name}}: You've been sulking for weeks.
+	% {{name}}: You hardly look at anyone. Like a child who's been told no.
+else
+	% {{name}}: You're burnt. Your neck is red.
+	% {{name}}: Your face is peeling. Have you been out in the sun?
+if trait == "paranoid"
+	% {{name}}: Maybe it's nothing. Maybe it isn't.
+	% {{name}}: I'd get that looked at, if I were you.
+=> END
+
+~ you_fine
+if trait == "selfish"
+	% {{name}}: You seem fine. I'd tell you otherwise.
+	% {{name}}: Nothing I've noticed.
+elif trait == "pleaser"
+	% {{name}}: You look wonderful. Really.
+	% {{name}}: Better than any of us. Don't worry about it.
+else
+	% {{name}}: Fine, as far as I can tell. For now.
+	% {{name}}: You look alright. I've been watching.
+=> END
+
+# They don't share a room or a job with anyone right now, so they have nothing to tell.
+~ news_nobody
+% {{name}}: I don't see much of anyone. Ask someone who does.
+% {{name}}: I keep to myself. I couldn't tell you.
+=> END

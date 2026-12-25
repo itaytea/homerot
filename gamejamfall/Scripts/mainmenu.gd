@@ -4,8 +4,7 @@ extends Control
 ## fades to black and opens the intro.
 
 const FADE_TIME := 0.6
-const INTRO_SCENE := "res://Scenes/Intro.tscn"
-const GAME_SCENE := "res://Scenes/Main.tscn"      # From the second run on, the intro is skipped
+const INTRO_SCENE := "res://Scenes/Intro.tscn"    # Every run opens with the intro (shorter from the second run)
 
 @onready var _start: Button = $Start
 @onready var _fade: ColorRect = $Fade
@@ -37,7 +36,7 @@ func _on_start() -> void:
 	_leaving = true
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0)
-	get_tree().change_scene_to_file(INTRO_SCENE if Tutorial.runs_started == 0 else GAME_SCENE)
+	get_tree().change_scene_to_file(INTRO_SCENE)
 
 
 func _tween_fade(alpha: float) -> void:

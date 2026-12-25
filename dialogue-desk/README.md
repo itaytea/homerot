@@ -38,4 +38,6 @@ Other settings, all optional: `GITHUB_REPO` (default `itaytea/gamejamfall`), `GI
   If two people changed the same cue, the page says so. You can keep yours or "Use their version".
 - If you edit `.dialogue` files in Godot, pull first, and push when you're done, so the page sees your version.
   Close the dialogue files in Godot before pulling, or Godot can save its old copy back over the new one.
-- `Dialogue/greetings.gd` is written by the Desk. It lists which greeting sets each attribute uses.
+- The Desk edits `report`, `talk`, `tutorial`, `warnings` and `intro` (in `gamejamfall/Dialogue/`).
+  The old game lives in `homerot_old/`; the Desk doesn't edit it.
+- `dialogue-marks.json` (top of the repo) holds the Desk's line marks.

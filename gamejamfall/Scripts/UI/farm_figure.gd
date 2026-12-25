@@ -1,9 +1,14 @@
 class_name FarmFigure
 extends Control
 ## One resident in the Command screen's dollhouse: their head icon on a little body.
-## The head is tinted for stress like in the lists, but it doesn't shake here (only in menus).
+## The head is tinted for hunger like in the lists, but it doesn't shake here (only in menus).
 ## Dollhouse tells them where to walk; they can talk in speech bubbles, sleep in a bed,
 ## and be clicked (which opens the job picker). Hovering shows their name.
+## Dollhouse hands over the signs you're allowed to see (only your roommate's, see
+## Dollhouse._visible_signs), and the figure shows them all day: scratching (itching),
+## a crossed-out "z" (insomnia), a scribble bubble (nonsense), a red anger mark
+## (irritable), a little grey cloud (pouting), a red face (sunburn). With two signs, the
+## figure switches between them every SIGN_FOR seconds. Real or innocent, they look the same.
 
 signal clicked(r: Resident)
 
@@ -18,8 +23,14 @@ const COLOR_LINE := Color(0.09, 0.09, 0.1)
 const COLOR_PANTS := Color(0.22, 0.21, 0.28)
 const COLOR_BUBBLE := Color(0.97, 0.96, 0.92)
 const COLOR_TAG_BG := Color(0.97, 0.96, 0.92, 0.9)
+const COLOR_SCRATCH := Color(0.78, 0.3, 0.28)
+const COLOR_ANGER := Color(0.85, 0.18, 0.16)
+const COLOR_CLOUD := Color(0.55, 0.56, 0.62)
+const COLOR_RAIN := Color(0.42, 0.55, 0.78)
+const COLOR_BURN := Color(0.95, 0.3, 0.22, 0.38)
+const SIGN_FOR := 2.5                    # Seconds on each sign, when they show more than one
 
-enum Bubble { NONE, TALK, SHOUT, SLEEP }
+enum Bubble { NONE, TALK, SHOUT, SLEEP, SCRIBBLE, AWAKE }
 
 var resident: Resident
 var feet := Vector2.ZERO              # Bottom-centre pixel (standing) or the bed's left foot (in bed)
@@ -33,6 +44,17 @@ var think := 0.0                      # Dollhouse: seconds until this person pic
 var role := ""                        # Dollhouse: "bed", "gossip", "listen", "alone", "friend", "wander"
 var partner: FarmFigure = null        # Who they're talking to ("friend"), or the gossip ("listen")
 var zone := Vector2.ZERO              # "alone": the stretch of floor they keep to (x from, x to)
+var day_signs: Array = []:            # Last night's signs, shown all day
+	set(v):
+		day_signs = v
+		_sign_index = 0
+		day_sign = "" if v.is_empty() else v[0]
+		showing_sign = not v.is_empty() and not leaving
+		queue_redraw()
+var day_sign := ""                    # The one on show right now
+var _sign_in := SIGN_FOR              # Seconds until the next one, with two or more
+var _sign_index := 0
+var showing_sign := false
 
 var _path: Array[Vector2] = []
 var _step := 0.0
@@ -140,6 +162,16 @@ func face_towards(x: float) -> void:
 
 
 func _process(delta: float) -> void:
+	showing_sign = not day_signs.is_empty() and not leaving
+	if showing_sign and not _frozen:
+		day_sign = day_signs[_sign_index % day_signs.size()]
+		_sign_in -= delta
+		if _sign_in <= 0.0:
+			_sign_index += 1
+			_sign_in = SIGN_FOR
+			queue_redraw()
+		elif day_sign in ["itching", "irritable", "pouting"]:
+			queue_redraw()                    # These move
 	if bubble == Bubble.TALK:
 		var before := int(_dots)
 		_dots = fmod(_dots + delta * 2.5, 4.0)
@@ -212,7 +244,49 @@ func _draw() -> void:
 		draw_set_transform(Vector2(BODY.x, 0), 0.0, Vector2(-1, 1))
 	draw_texture_rect(head, Rect2(Vector2.ZERO, Vector2(HeadIcon.ICON_SIZE)), false, tint)
 	draw_set_transform(Vector2.ZERO)
+	if showing_sign and day_sign == "sunburn":
+		draw_rect(Rect2(2, 5, 8, 4), COLOR_BURN)    # Burnt red across the face
+	var shown := bubble
+	if showing_sign and bubble == Bubble.NONE:
+		match day_sign:
+			"nonsense": bubble = Bubble.SCRIBBLE
+			"insomnia": bubble = Bubble.AWAKE
 	_draw_bubble(Vector2(6 + 4 * facing, -8))
+	bubble = shown
+	if showing_sign:
+		_draw_sign()
+
+
+## Itching: a hand at the arm and red scratch marks. Irritable: a red anger mark by the head
+## that pulses. Pouting: a small grey cloud over them, dripping. (Sunburn is drawn on the face,
+## insomnia and nonsense are bubbles.)
+func _draw_sign() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	match day_sign:
+		"itching":
+			var side := 10 if facing > 0 else 1
+			if int(t * 8.0) % 2 == 0:
+				draw_rect(Rect2(side, 12, 1, 1), _skin)
+			for k in 2:
+				draw_rect(Rect2(side, 13 + k, 1, 1), COLOR_SCRATCH)
+		"irritable":
+			# A cross-shaped vein at the top corner of the head, popping in and out
+			var x := 9 if facing > 0 else 1
+			var big := int(t * 3.0) % 2 == 0
+			draw_rect(Rect2(x, -1, 1, 1), COLOR_ANGER)
+			draw_rect(Rect2(x + 2, -1, 1, 1), COLOR_ANGER)
+			draw_rect(Rect2(x, 1, 1, 1), COLOR_ANGER)
+			draw_rect(Rect2(x + 2, 1, 1, 1), COLOR_ANGER)
+			if big:
+				draw_rect(Rect2(x + 1, -2, 1, 1), COLOR_ANGER)
+				draw_rect(Rect2(x + 1, 2, 1, 1), COLOR_ANGER)
+		"pouting":
+			# Their own little rain cloud
+			draw_rect(Rect2(3, -6, 6, 2), COLOR_CLOUD)
+			draw_rect(Rect2(4, -7, 3, 1), COLOR_CLOUD)
+			for k in 2:
+				var y := fmod(t * 6.0 + k * 1.5, 3.0)
+				draw_rect(Rect2(4 + k * 3, roundf(-4.0 + y), 1, 1), COLOR_RAIN)
 
 
 ## A little speech bubble whose tail points down at (`at` + 1 below its bottom).
@@ -231,6 +305,18 @@ func _draw_bubble(at: Vector2) -> void:
 		Bubble.SHOUT:
 			draw_rect(Rect2(box.position.x + 4, box.position.y + 1, 1, 2), ink)   # "!"
 			draw_rect(Rect2(box.position.x + 4, box.position.y + 4, 1, 1), ink)
+		Bubble.SCRIBBLE:
+			# A scribble: words that don't add up
+			for i in 5:
+				draw_rect(Rect2(box.position.x + 2 + i, box.position.y + 2 + (i % 2) * 2 - (1 if i == 2 else 0), 1, 1), ink)
+		Bubble.AWAKE:
+			# A "z", crossed out: no sleep last night
+			draw_rect(Rect2(box.position.x + 3, box.position.y + 1, 3, 1), ink)
+			draw_rect(Rect2(box.position.x + 4, box.position.y + 2, 1, 1), ink)
+			draw_rect(Rect2(box.position.x + 3, box.position.y + 3, 1, 1), ink)
+			draw_rect(Rect2(box.position.x + 3, box.position.y + 4, 3, 1), ink)
+			for i in 5:
+				draw_rect(Rect2(box.position.x + 2 + i, box.position.y + 4 - i, 1, 1), COLOR_ANGER)
 		Bubble.SLEEP:
 			# A tiny "z"
 			draw_rect(Rect2(box.position.x + 3, box.position.y + 1, 3, 1), ink)

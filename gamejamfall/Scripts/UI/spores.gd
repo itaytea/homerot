@@ -1,13 +1,15 @@
 extends Control
 ## Drifting fungus spores: a few pale specks float across the screen, and more
 ## appear as more people are known to be infected (like the static and the music,
-## it only counts infections the player can see). Drawn on whole game pixels.
+## it only counts infections the player can see) and as the dread builds late in a run.
+## Main keeps one layer of them over every stage (door, farm, night). Drawn on whole game pixels.
 
 const BASE_COUNT := 5            # Spores with nobody infected
 const PER_INFECTED := 6          # Extra spores per infected resident
-const MAX_COUNT := 40
-const DREAD_COUNT := 12          # Extra spores at full dread (GameState.dread())
+const MAX_COUNT := 70
+const DREAD_COUNT := 35          # Extra spores at full dread (GameState.dread())
 const COLOR := Color(0.36, 0.44, 0.3)
+const COLOR_NIGHT := Color(0.86, 0.9, 0.8)    # Paler at night, or they vanish on the dark screen
 const MAX_ALPHA := 0.8
 const LIFETIME := Vector2(5.0, 10.0)   # Seconds each spore lives (min, max)
 
@@ -53,8 +55,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var colour := COLOR_NIGHT if GameState.current_stage == GameState.Stage.CONSEQUENCES else COLOR
 	for s in _spores:
 		var t: float = s.age / s.life
 		var a := MAX_ALPHA * minf(1.0, minf(t, 1.0 - t) * 4.0)   # Fade in and out
 		var p: Vector2 = s.pos.floor()
-		draw_rect(Rect2(p, Vector2(2, 1) if s.big else Vector2.ONE), Color(COLOR, a))
+		draw_rect(Rect2(p, Vector2(2, 1) if s.big else Vector2.ONE), Color(colour, a))

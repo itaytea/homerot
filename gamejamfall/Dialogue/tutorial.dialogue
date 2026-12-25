@@ -3,35 +3,33 @@
 # Keep each line under ~110 characters. Every cue must end with => END.
 
 ~ tip_door
-Some mornings, visitors come to your door. You can choose to admit or deny them from the farm
-They might be infected. A test is reliable but costs 2 meals
-Remember: individuals who are infected will day 3 days from the moment of infection
+Some mornings, seekers come to your door asking to join. You can admit or deny them from the farm
+Any of them could be carrying it. There's no way to be sure
+Watch them while they talk. It shows itself, though most of its signs have ordinary causes too
 => END
 
 ~ tip_command
-Click someone in the house (or their name) to give them a job for tonight.
-GUARD keeps strangers out. GARDEN grows food. FORAGE is a 2-night trip for food and materials.
-RESEARCH works toward a cure.
-Their card can also TEST them (2 meals) or EXILE them (1 meal).
+Open the folder to see who sleeps where and give everyone a job for the week.
+GARDEN grows food. FORAGE sends them away for 2 weeks to bring food back. STUDY works toward the rite, and reveals the other signs.
+Summon someone from the folder to talk (two a week): ask what they've seen, how you seem, or shoot them.
+Some work leaves a mark: gardeners scratch, those who study pout, foragers come home sunburnt. A sign nobody's week explains is real.
+You only see the signs of whoever slept beside you. For everyone else, you have to ask, and each of them bends the truth their own way.
+Swap beds in the folder. From its third mass, it reaches whoever shares the room, and whoever works the same job two weeks running.
 => END
 
 ~ tip_infected
-Someone on your farm is infected. They will die within three nights, and the rot will spread when they do.
+Someone on your farm is possessed. It will kill them within seven masses, and it will reach whoever shares their room.
 => END
 
 ~ tip_no_guard
 If there's no guard stationed, people might slip in
 => END
 
-~ tip_beds
-You have enough materials to build a bed. 
-Delegate someone to BUILD BED to make room for one more resident.
-=> END
 
 ~ tip_lab
-To get the chemicals, set one resident's job to LAB. The trip takes 4 nights.
+To get the bell, set one person's job to PILGRIM. The trip takes 3 weeks.
 => END
 
 ~ tip_synth
-You have the chemicals. Set someone to SYNTH to make the cure.
+The rite is ready. Set someone to RITE. It takes three masses in a row, and it fails if they're possessed.
 => END

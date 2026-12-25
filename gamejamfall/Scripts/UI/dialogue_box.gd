@@ -10,8 +10,10 @@ extends Control
 ## "click" unless a speaker sets their own), with a slight pitch wobble.
 ## Moving on to the next line, or closing the box, clicks.
 ## Player choices (Dialogue Manager responses, "- answer" lines): once the line before them
-## has finished scrolling, the answers pop up one by one as a column of buttons under the
+## has finished scrolling, the answers appear (all at once) as a column of buttons under the
 ## text, as wide as the text. Picking one plays its reply lines, then the cue goes on.
+## A line too long for the box is split between words into pages that each fit; a click
+## turns the page, like moving on to a new line.
 
 signal _advanced
 signal _typed                            # The current line has finished scrolling
@@ -25,24 +27,24 @@ signal _chosen(response: DialogueResponse)
 @export var stop_pause := 0.4           ## Seconds of pause after . ? ! (a run like "..." pauses once)
 @export var wave := true                 ## Letters gently bob up and down (WaveTextEffect)
 @export var voice := "click"             ## Blip sound while typing (a name in Sfx.SOUNDS)
+@export var page_long_lines := true      ## A line too long for the box is split into pages (click for the next)
 
 const BLIP_EVERY := 2                    # A blip every this many letters
 const STOPS := ".?!…"                    # Long pause after these...
 const COMMAS := ",;:"                    # ...short pause after these...
 const CLOSERS := "\"'”’)*"              # ...and a closing quote/bracket after them still counts
 const BLIP_PITCH_JITTER := 0.08
+const PAGE_STOP_AFTER := 0.4             # A long line's page ends at a full stop if one comes after this much of it
 const CHOICE_HEIGHT := 11                # Each answer button (game pixels)
 const CHOICE_GAP := 2
 const CHOICE_TOP_GAP := 2                # Between the text and the first answer
-const CHOICE_POP_STAGGER := 0.09         # Answers pop up one after another
-const CHOICE_POP_TIME := 0.14
 const CHOICE_TEXT_COLOR := Color(0.14, 0.12, 0.12)
 const BLIP_VOLUME_DB := {"click": -14.0}  # Per-sound blip volume (default VOICE_VOLUME_DB)
 const VOICE_VOLUME_DB := 2.0             # Visitors' speech blips
 
 ## Every "infected" in a line turns red and drips (BleedTextEffect), game-wide.
 const INFECTED_COLOR := Color(0.62, 0.16, 0.14)
-static var _infected_regex := RegEx.create_from_string("(?i)\\binfected\\b")
+static var _infected_regex := RegEx.create_from_string("(?i)\\b(infected|possessed)\\b")
 
 var is_playing := false
 var is_typing := false
@@ -53,6 +55,9 @@ var _blip := AudioStreamPlayer.new()   # One player, restarted per blip, so blip
 var _letters_since_blip := 0
 var _choosing := false                   # Answers are up: clicks go to them, not to the text
 var choice_look: Button = null           # Answer buttons copy this button's look (the screen's own buttons)
+## Where the answers go, in screen pixels: a column this wide, its bottom on this rect's bottom.
+## Empty (the default): under the text, as wide as the text.
+var choices_global := Rect2()
 var _choices: VBoxContainer
 
 
@@ -67,6 +72,9 @@ func _ready() -> void:
 	_choices.position = Vector2(0, size.y + CHOICE_TOP_GAP)
 	_choices.size = Vector2(size.x, 0)
 	add_child(_choices)
+	var panel := get_parent() as Control
+	if panel:
+		panel.gui_input.connect(_on_panel_input.bind(panel))   # The whole box it sits in takes clicks too
 	if hide_when_idle:
 		hide()
 
@@ -84,7 +92,11 @@ func play(resource: DialogueResource, cue: String, extra_game_states: Array = []
 		if name_label:
 			name_label.text = line.character
 		shown_lines.append(("%s: %s" % [line.character, line.text]) if line.character != "" else line.text)
-		_start_typing(line.text)
+		var pages := _pages(line.text)
+		for p in pages.size() - 1:             # Every page but the last: type it, wait for a click
+			_start_typing(pages[p])
+			await _advanced
+		_start_typing(pages[-1])
 		var answers := line.responses.filter(func(r: DialogueResponse) -> bool: return r.is_allowed)
 		if answers.is_empty():
 			await _advanced
@@ -112,10 +124,52 @@ func advance() -> void:
 		_advanced.emit()
 
 
-func _start_typing(text: String) -> void:
+## The line with its tags: [ shown as-is, "infected" red and dripping, letters bobbing.
+func _format(text: String) -> String:
 	text = text.replace("[", "[lb]")       # Show any [ in the line as-is, not as a tag
 	text = _infected_regex.sub(text, "[color=#%s][bleed]$0[/bleed][/color]" % INFECTED_COLOR.to_html(false), true)
-	text_label.text = "[bob]%s[/bob]" % text if wave else text
+	return "[bob]%s[/bob]" % text if wave else text
+
+
+## The line split between words into pages that each fit the box (usually just one).
+## A page ends at a full stop when there's one past its first ~half.
+func _pages(text: String) -> Array[String]:
+	var pages: Array[String] = [text]
+	if not page_long_lines or text_label.fit_content or text_label.size.y < 1.0 or _fits(text):
+		return pages
+	pages.clear()
+	var page := ""
+	for word in text.split(" ", false):
+		var longer := word if page == "" else page + " " + word
+		if page != "" and not _fits(longer):
+			var cut := _last_stop(page)
+			if cut > page.length() * PAGE_STOP_AFTER:
+				pages.append(page.substr(0, cut))
+				page = page.substr(cut).strip_edges() + " " + word
+			else:
+				pages.append(page)
+				page = word
+		else:
+			page = longer
+	pages.append(page)
+	return pages
+
+
+## Where the last sentence in `page` ends (just after its . ? ! …), or -1.
+func _last_stop(page: String) -> int:
+	for i in range(page.length() - 2, 0, -1):
+		if page[i + 1] == " " and STOPS.contains(page[i]):
+			return i + 1
+	return -1
+
+
+func _fits(text: String) -> bool:
+	text_label.text = _format(text)
+	return text_label.get_content_height() <= text_label.size.y
+
+
+func _start_typing(text: String) -> void:
+	text_label.text = _format(text)
 	text_label.visible_characters = 0
 	_plain = text_label.get_parsed_text()
 	_shown = 0.0
@@ -130,35 +184,33 @@ func _finish_typing() -> void:
 	_typed.emit()
 
 
-## The player's answers, one button each, popping up one after another. Returns the one picked.
+## The player's answers, one button each, shown all at once. Returns the one picked.
 func _ask(answers: Array) -> DialogueResponse:
 	_choosing = true
 	for c in _choices.get_children():
 		c.queue_free()
 	var buttons: Array[Button] = []
+	var width := choices_global.size.x if choices_global.size.x > 0.0 else size.x
 	for r: DialogueResponse in answers:
 		var b := Button.new()
 		b.text = r.text
-		b.custom_minimum_size = Vector2(size.x, CHOICE_HEIGHT)
+		b.custom_minimum_size = Vector2(width, CHOICE_HEIGHT)
 		b.add_theme_font_size_override("font_size", 8)
 		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			b.add_theme_color_override(c, CHOICE_TEXT_COLOR)
 		if choice_look:
 			for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 				b.add_theme_stylebox_override(st, choice_look.get_theme_stylebox(st))
-		b.modulate.a = 0.0
 		b.pressed.connect(func(): _chosen.emit(r))
 		_choices.add_child(b)
 		buttons.append(b)
-	_choices.size = Vector2(size.x, 0)
-	await get_tree().process_frame             # Laid out: now they can pop
-	for i in buttons.size():
-		var b := buttons[i]
-		b.pivot_offset = b.size / 2.0
-		b.scale = Vector2(0.6, 0.6)
-		var t := create_tween().set_parallel()
-		t.tween_property(b, "modulate:a", 1.0, CHOICE_POP_TIME).set_delay(i * CHOICE_POP_STAGGER)
-		t.tween_property(b, "scale", Vector2.ONE, CHOICE_POP_TIME).set_delay(i * CHOICE_POP_STAGGER).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if choices_global.size.x > 0.0:
+		var h := answers.size() * CHOICE_HEIGHT + maxi(answers.size() - 1, 0) * CHOICE_GAP
+		_choices.position = choices_global.position + Vector2(0, choices_global.size.y - h) - global_position
+		_choices.size = Vector2(width, h)
+	else:
+		_choices.position = Vector2(0, size.y + CHOICE_TOP_GAP)
+		_choices.size = Vector2(size.x, 0)          # They all appear at once, no animation
 	if Cursor.pad_mode and not buttons.is_empty():
 		buttons[0].grab_focus()                 # Keys / gamepad: start on the first answer
 	var picked: DialogueResponse = await _chosen
@@ -226,6 +278,13 @@ func _on_letter(index: int) -> void:
 
 
 ## Any click that no button took advances the dialogue.
+## A click anywhere on the box around the text moves it on, like clicking elsewhere does.
+func _on_panel_input(event: InputEvent, panel: Control) -> void:
+	if is_playing and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		advance()
+		panel.accept_event()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_playing:
 		return

@@ -1,0 +1,295 @@
+[gd_scene format=3 uid="uid://c5tk7al2dj8va"]
+
+[ext_resource type="Script" uid="uid://cebe0kx33byoe" path="res://Scripts/admission.gd" id="1_adm"]
+[ext_resource type="Script" uid="uid://c1tmwa53ruxe5" path="res://Scripts/UI/dialogue_box.gd" id="2_box"]
+[ext_resource type="Texture2D" uid="uid://dk3b0rm3c0syn" path="res://Sprites/bg parts/bg.png" id="2_p8bvg"]
+[ext_resource type="Texture2D" uid="uid://dc2aldwrpghrp" path="res://Sprites/bg parts/back_trees.png" id="3_dhug0"]
+[ext_resource type="Texture2D" uid="uid://ldim37chbdbt" path="res://Sprites/bg parts/front_trees.png" id="4_csang"]
+[ext_resource type="Texture2D" uid="uid://bpc41mq3nbaa5" path="res://Sprites/base_name_textbox.png" id="5_textbox"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/NpcPortrait.tscn" id="6_portrait"]
+[ext_resource type="Shader" uid="uid://bgb4jsvyr4fg" path="res://Shaders/tree_sway.gdshader" id="9_treesway"]
+[ext_resource type="Texture2D" uid="uid://br8khdsr50y6o" path="res://Sprites/info_folder.png" id="10_folder"]
+[ext_resource type="FontFile" uid="uid://bp3bq6s7hkula" path="res://Ithaca-LVB75.ttf" id="ithaca"]
+
+[sub_resource type="ShaderMaterial" id="sway_back"]
+shader = ExtResource("9_treesway")
+shader_parameter/size_px = Vector2(240, 135)
+shader_parameter/speed = 0.6
+shader_parameter/amplitude = 1.3
+shader_parameter/wavelength = 45.0
+shader_parameter/phase = 0.0
+
+[sub_resource type="ShaderMaterial" id="sway_front"]
+shader = ExtResource("9_treesway")
+shader_parameter/size_px = Vector2(240, 135)
+shader_parameter/speed = 1.0
+shader_parameter/amplitude = 1.3
+shader_parameter/wavelength = 45.0
+shader_parameter/phase = 2.0
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+bg_color = Color(0.14, 0.12, 0.12, 0.35)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+bg_color = Color(0.14, 0.12, 0.12, 0.15)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_disabled"]
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.12, 0.12, 0.35)
+
+[sub_resource type="StyleBoxEmpty" id="btn_focus"]
+
+[node name="Admission" type="Control" unique_id=425148558]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_adm")
+
+[node name="Background" type="TextureRect" parent="." unique_id=3332762]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+texture = ExtResource("2_p8bvg")
+
+[node name="BackTrees" type="TextureRect" parent="Background" unique_id=2069754351]
+material = SubResource("sway_back")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_dhug0")
+
+[node name="FrontTrees" type="TextureRect" parent="Background/BackTrees" unique_id=1556943148]
+material = SubResource("sway_front")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_csang")
+
+[node name="StatsBox" type="NinePatchRect" parent="." unique_id=1441920197]
+self_modulate = Color(1, 1, 1, 0.5)
+layout_mode = 0
+offset_left = 7.0
+offset_top = 24.0
+offset_right = 47.0
+offset_bottom = 82.0
+texture = ExtResource("5_textbox")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="Day" type="Label" parent="StatsBox" unique_id=661174086]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 40.0
+offset_bottom = 17.0
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_fonts/font = ExtResource("ithaca")
+theme_override_font_sizes/font_size = 16
+text = "Day 1"
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="StatsBox" unique_id=676577044]
+layout_mode = 0
+offset_top = 17.0
+offset_right = 40.0
+offset_bottom = 57.0
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="Visitor" parent="." unique_id=1628881973 instance=ExtResource("6_portrait")]
+layout_mode = 0
+offset_left = 43.0
+offset_top = 25.0
+offset_right = 133.0
+offset_bottom = 135.0
+
+[node name="Folder" type="TextureButton" parent="." unique_id=658085418]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 84.0
+offset_right = 46.0
+offset_bottom = 124.0
+focus_mode = 0
+texture_normal = ExtResource("10_folder")
+
+[node name="InfoBox" type="NinePatchRect" parent="." unique_id=1985363831]
+self_modulate = Color(1, 1, 1, 0.5)
+layout_mode = 0
+offset_left = 134.0
+offset_top = 19.0
+offset_right = 234.0
+offset_bottom = 119.0
+texture = ExtResource("5_textbox")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="VisitorName" type="Label" parent="InfoBox" unique_id=325516201]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 2.0
+offset_right = 94.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_fonts/font = ExtResource("ithaca")
+theme_override_font_sizes/font_size = 16
+
+[node name="Status" type="Label" parent="InfoBox" unique_id=880079622]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 15.0
+offset_right = 94.0
+offset_bottom = 25.0
+theme_override_font_sizes/font_size = 8
+
+[node name="DialogueBox" type="Control" parent="InfoBox" unique_id=682225074 node_paths=PackedStringArray("text_label")]
+anchors_preset = 0
+offset_left = 6.0
+offset_top = 26.0
+offset_right = 94.0
+offset_bottom = 69.0
+mouse_filter = 2
+script = ExtResource("2_box")
+text_label = NodePath("Text")
+
+[node name="Text" type="RichTextLabel" parent="InfoBox/DialogueBox" unique_id=1686258455]
+clip_contents = false
+layout_mode = 0
+offset_right = 88.0
+offset_bottom = 43.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_constants/line_separation = 2
+theme_override_font_sizes/normal_font_size = 8
+bbcode_enabled = true
+scroll_active = false
+
+[node name="Buttons" type="HBoxContainer" parent="InfoBox" unique_id=1321235190]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 72.0
+offset_right = 94.0
+offset_bottom = 93.0
+theme_override_constants/separation = 3
+
+[node name="Test" type="Button" parent="InfoBox/Buttons" unique_id=1267735790]
+custom_minimum_size = Vector2(25, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_focus_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_hover_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_disabled_color = Color(0.14, 0.12, 0.12, 0.35)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("btn_normal")
+theme_override_styles/pressed = SubResource("btn_pressed")
+theme_override_styles/hover = SubResource("btn_hover")
+theme_override_styles/disabled = SubResource("btn_disabled")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "TEST"
+
+[node name="Admit" type="Button" parent="InfoBox/Buttons" unique_id=1389942772]
+custom_minimum_size = Vector2(25, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_focus_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_hover_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_disabled_color = Color(0.14, 0.12, 0.12, 0.35)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("btn_normal")
+theme_override_styles/pressed = SubResource("btn_pressed")
+theme_override_styles/hover = SubResource("btn_hover")
+theme_override_styles/disabled = SubResource("btn_disabled")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "ADMIT"
+
+[node name="Deny" type="Button" parent="InfoBox/Buttons" unique_id=518439527]
+custom_minimum_size = Vector2(25, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_focus_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_hover_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_colors/font_disabled_color = Color(0.14, 0.12, 0.12, 0.35)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("btn_normal")
+theme_override_styles/pressed = SubResource("btn_pressed")
+theme_override_styles/hover = SubResource("btn_hover")
+theme_override_styles/disabled = SubResource("btn_disabled")
+theme_override_styles/focus = SubResource("btn_focus")
+text = "DENY"
+
+[node name="Roster" type="NinePatchRect" parent="." unique_id=2079435644]
+visible = false
+self_modulate = Color(1, 1, 1, 0.95)
+layout_mode = 0
+offset_left = 50.0
+offset_top = 8.0
+offset_right = 232.0
+offset_bottom = 60.0
+texture = ExtResource("5_textbox")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="Title" type="Label" parent="Roster" unique_id=1071695630]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 174.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_fonts/font = ExtResource("ithaca")
+theme_override_font_sizes/font_size = 16
+text = "RESIDENTS"
+horizontal_alignment = 1
+
+[node name="List" type="VBoxContainer" parent="Roster" unique_id=1739296438]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 18.0
+offset_right = 174.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_constants/separation = 2

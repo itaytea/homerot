@@ -8,6 +8,7 @@ const COLOR_UNKNOWN := Color(0.35, 0.32, 0.30)
 const COLOR_CLEAR := Color(0.18, 0.42, 0.22)
 const COLOR_INFECTED := Color(0.62, 0.16, 0.14)
 const COLOR_INCONCLUSIVE := Color(0.62, 0.45, 0.10)
+const COLOR_OLD_CLEAR := Color(0.33, 0.42, 0.34)
 
 const DRIP_LABEL := preload("res://Scripts/UI/drip_label.gd")
 const ROW_HEIGHT := 11
@@ -23,12 +24,19 @@ const ROSTER_COLS := [44, 48, 52]
 
 
 ## Head icon tint: how stressed they are (calm, tense at STRESS_TENSE, breaking at STRESS_BREAKING).
+## You have no stress: your head stays its own colour.
 static func stress_tint(r: Resident) -> Color:
+	if r.is_player:
+		return Color.WHITE
 	if r.stress >= PersonalityData.STRESS_BREAKING:
 		return Color(1.0, 0.45, 0.45)
 	if r.stress >= PersonalityData.STRESS_TENSE:
 		return Color(1.0, 0.78, 0.55)
 	return Color.WHITE
+
+
+static func _starving(r: Resident) -> bool:
+	return r.hunger >= Balance.HUNGER_DEATH - 1
 
 
 ## A resident's head icon, `width` pixels wide: tinted orange when tense, red and
@@ -43,13 +51,15 @@ static func head_icon(r: Resident, width: int) -> Control:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.modulate = stress_tint(r)
-	if r.stress >= PersonalityData.STRESS_BREAKING:
+	if not r.is_player and r.stress >= PersonalityData.STRESS_BREAKING:
 		icon.set_script(Shake)
 	holder.add_child(icon)
 	return holder
 
 
 static func status_color(r: Resident) -> Color:
+	if r.clear_is_old():
+		return COLOR_OLD_CLEAR                   # Clear once, but they may have caught it since
 	match r.known_status:
 		Resident.Status.POSITIVE: return COLOR_INFECTED
 		Resident.Status.NEGATIVE: return COLOR_CLEAR
@@ -91,7 +101,7 @@ static func roster_columns(r: Resident, third: String) -> HBoxContainer:
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cols.add_child(gap)
 	cols.move_child(gap, 0)
-	var icon := head_icon(r, ROSTER_ICON)       # Orange when stressed, red and shaking at breaking point
+	var icon := head_icon(r, ROSTER_ICON)       # Orange when hungry, red and shaking when starving
 	cols.add_child(icon)
 	cols.move_child(icon, 0)
 	return cols

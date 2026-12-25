@@ -1,51 +1,52 @@
 [gd_scene format=3 uid="uid://dax0428kae80t"]
 
 [ext_resource type="Script" uid="uid://dteg38rceiro8" path="res://Scripts/command.gd" id="1_cmd"]
-[ext_resource type="Texture2D" path="res://Sprites/command_dollhouse.png" id="2_bg"]
-[ext_resource type="Script" path="res://Scripts/UI/dollhouse.gd" id="3_house"]
-[ext_resource type="Script" path="res://Scripts/UI/spores.gd" id="4_spores"]
+[ext_resource type="Texture2D" path="res://Sprites/command_room.png" id="2_bg"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/NpcPortrait.tscn" id="3_portrait"]
+[ext_resource type="Texture2D" path="res://Sprites/info_folder.png" id="4_folder"]
+[ext_resource type="Script" path="res://Scripts/UI/dialogue_box.gd" id="5_dialogue"]
 
-[sub_resource type="StyleBoxFlat" id="btn_disabled"]
+[sub_resource type="StyleBoxFlat" id="box"]
 content_margin_left = 2.0
 content_margin_right = 2.0
-bg_color = Color(1, 1, 1, 0)
+bg_color = Color(0.933, 0.937, 0.855, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.14, 0.12, 0.12, 0.3)
-
-[sub_resource type="StyleBoxEmpty" id="btn_focus"]
+border_color = Color(0.122, 0.141, 0.161, 1)
 
 [sub_resource type="StyleBoxFlat" id="btn_hover"]
 content_margin_left = 2.0
 content_margin_right = 2.0
-bg_color = Color(0.14, 0.12, 0.12, 0.15)
+bg_color = Color(0.99, 0.99, 0.95, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.14, 0.12, 0.12, 1)
-
-[sub_resource type="StyleBoxFlat" id="btn_normal"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.14, 0.12, 0.12, 1)
+border_color = Color(0.122, 0.141, 0.161, 1)
 
 [sub_resource type="StyleBoxFlat" id="btn_pressed"]
 content_margin_left = 2.0
 content_margin_right = 2.0
-bg_color = Color(0.14, 0.12, 0.12, 0.35)
+bg_color = Color(0.78, 0.78, 0.7, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.14, 0.12, 0.12, 1)
+border_color = Color(0.122, 0.141, 0.161, 1)
+
+[sub_resource type="StyleBoxFlat" id="btn_disabled"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.933, 0.937, 0.855, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.122, 0.141, 0.161, 0.35)
+
+[sub_resource type="StyleBoxEmpty" id="btn_focus"]
 
 [sub_resource type="Theme" id="cmd_theme"]
 default_font_size = 8
@@ -54,45 +55,15 @@ Button/colors/font_disabled_color = Color(0.14, 0.12, 0.12, 0.45)
 Button/colors/font_focus_color = Color(0.14, 0.12, 0.12, 1)
 Button/colors/font_hover_color = Color(0.14, 0.12, 0.12, 1)
 Button/colors/font_pressed_color = Color(0.14, 0.12, 0.12, 1)
+Button/colors/font_hover_pressed_color = Color(0.14, 0.12, 0.12, 1)
 Button/styles/disabled = SubResource("btn_disabled")
 Button/styles/focus = SubResource("btn_focus")
 Button/styles/hover = SubResource("btn_hover")
-Button/styles/normal = SubResource("btn_normal")
+Button/styles/normal = SubResource("box")
 Button/styles/pressed = SubResource("btn_pressed")
+Button/styles/hover_pressed = SubResource("btn_pressed")
 Label/colors/font_color = Color(0.14, 0.12, 0.12, 1)
-
-[sub_resource type="StyleBoxEmpty" id="header_baseline"]
-content_margin_top = 6.0
-
-[sub_resource type="StyleBoxFlat" id="ground_normal"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(0.772, 0.78, 0.867, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.09, 0.09, 0.1, 1)
-
-[sub_resource type="StyleBoxFlat" id="ground_hover"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(0.92, 0.92, 0.96, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.09, 0.09, 0.1, 1)
-
-[sub_resource type="StyleBoxFlat" id="ground_pressed"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(0.6, 0.59, 0.72, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.09, 0.09, 0.1, 1)
+Panel/styles/panel = SubResource("box")
 
 [node name="Command" type="Control"]
 layout_mode = 3
@@ -112,94 +83,91 @@ offset_bottom = 135.0
 mouse_filter = 2
 texture = ExtResource("2_bg")
 
-[node name="Dollhouse" type="Control" parent="."]
-layout_mode = 0
-offset_right = 240.0
-offset_bottom = 135.0
-mouse_filter = 2
-script = ExtResource("3_house")
+[node name="Portrait" parent="." instance=ExtResource("3_portrait")]
+visible = false
+offset_left = 48.0
+offset_top = 14.0
+offset_right = 138.0
+offset_bottom = 124.0
 
-[node name="List" type="VBoxContainer" parent="."]
+[node name="Box" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 94.0
+offset_right = 206.0
+offset_bottom = 134.0
+
+[node name="Idle" type="Label" parent="Box"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 8.0
+offset_right = 156.0
+offset_bottom = 17.0
+mouse_filter = 2
+text = "..."
+
+[node name="Text" type="RichTextLabel" parent="Box"]
+visible = false
+layout_mode = 0
+offset_left = 5.0
+offset_top = 9.0
+offset_right = 156.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.14, 0.12, 0.12, 1)
+theme_override_constants/line_separation = 1
+theme_override_font_sizes/normal_font_size = 8
+scroll_active = false
+
+[node name="Dialogue" type="Control" parent="Box" node_paths=PackedStringArray("text_label")]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 9.0
+offset_right = 156.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("5_dialogue")
+text_label = NodePath("../Text")
+
+[node name="Tab" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 91.0
+offset_right = 79.0
+offset_bottom = 101.0
+mouse_filter = 2
+
+[node name="Day" type="Label" parent="Tab"]
+layout_mode = 0
+offset_left = 3.0
+offset_right = 60.0
+offset_bottom = 10.0
+mouse_filter = 2
+text = "..."
+vertical_alignment = 1
+
+[node name="Folder" type="TextureButton" parent="."]
 layout_mode = 0
 offset_left = 2.0
-offset_top = 2.0
-offset_right = 91.0
-offset_bottom = 100.0
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="Day" type="Label" parent="."]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 1.0
-offset_right = 150.0
-offset_bottom = 17.0
-theme_override_font_sizes/font_size = 16
-text = "DAY 1"
-
-[node name="Pressure" type="Label" parent="."]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 18.0
-offset_right = 237.0
-offset_bottom = 27.0
-theme_override_font_sizes/font_size = 8
-
-[node name="Food" type="Label" parent="."]
-layout_mode = 0
-offset_left = 140.0
-offset_top = 3.0
-offset_right = 237.0
-offset_bottom = 11.0
-theme_override_font_sizes/font_size = 8
-text = "FOOD 0 > 0"
-horizontal_alignment = 2
-
-[node name="Farm" type="Label" parent="."]
-layout_mode = 0
-offset_left = 140.0
-offset_top = 12.0
-offset_right = 237.0
-offset_bottom = 20.0
-theme_override_font_sizes/font_size = 8
-text = "MATS 0   BEDS 0/0"
-horizontal_alignment = 2
-
-[node name="Warning" type="Label" parent="."]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 114.0
-offset_right = 155.0
-offset_bottom = 134.0
-theme_override_colors/font_color = Color(1, 0.62, 0.56, 1)
-theme_override_font_sizes/font_size = 8
-vertical_alignment = 1
+offset_top = 97.0
+offset_right = 42.0
+offset_bottom = 137.0
+focus_mode = 2
+texture_normal = ExtResource("4_folder")
 
 [node name="Log" type="Button" parent="."]
 layout_mode = 0
-offset_left = 158.0
-offset_top = 118.0
-offset_right = 180.0
-offset_bottom = 131.0
-theme_override_styles/normal = SubResource("ground_normal")
-theme_override_styles/hover = SubResource("ground_hover")
-theme_override_styles/pressed = SubResource("ground_pressed")
+offset_left = 209.0
+offset_top = 91.0
+offset_right = 239.0
+offset_bottom = 112.0
 text = "LOG"
 
 [node name="EndDay" type="Button" parent="."]
 layout_mode = 0
-offset_left = 183.0
-offset_top = 118.0
-offset_right = 237.0
-offset_bottom = 131.0
-theme_override_styles/normal = SubResource("ground_normal")
-theme_override_styles/hover = SubResource("ground_hover")
-theme_override_styles/pressed = SubResource("ground_pressed")
-text = "END DAY"
-
-[node name="Spores" type="Control" parent="."]
-layout_mode = 0
-offset_right = 240.0
-offset_bottom = 135.0
-mouse_filter = 2
-script = ExtResource("4_spores")
+offset_left = 209.0
+offset_top = 113.0
+offset_right = 239.0
+offset_bottom = 134.0
+text = "END
+WEEK"

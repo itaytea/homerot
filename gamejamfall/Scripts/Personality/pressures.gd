@@ -12,8 +12,9 @@ extends RefCounted
 ##   none 27% / 46%   winter 12% / 23%   soil 17% / 26%   blight 19% / 37%   fatigue 18% / 45%
 ##   soil+fatigue 15% / 10%   winter+fatigue 18% / 35%   soil+blight 15% / 41%   winter+soil 7% / 33%
 ##   any three or all four: 0-1% spare late, mostly unwinnable at these numbers
+## homerot cult: only job fatigue is on (lighter than the main game: later, slower, capped lower).
 const WINTERS := false
-const SOIL_WEAR := true
+const SOIL_WEAR := false
 const BLIGHT := false
 const JOB_FATIGUE := true
 
@@ -34,13 +35,13 @@ const BLIGHT_CHANCE_CAP := 0.2           # ...up to this
 const BLIGHT_NIGHTS := 3                 # A blighted plot grows nothing for this many nights
 
 # Job fatigue
-const FATIGUE_AFTER := 5                 # Nights on the same job before it starts to grate
-const FATIGUE_STRESS_STEP := 0.4         # Extra stress per night past that, growing each night...
-const FATIGUE_STRESS_CAP := 3.0          # ...up to this per night
+const FATIGUE_AFTER := 7                 # Nights on the same job before it starts to grate (main game: 5)
+const FATIGUE_STRESS_STEP := 0.25        # Extra stress per night past that, growing each night... (0.4)
+const FATIGUE_STRESS_CAP := 1.5          # ...up to this per night (3.0)
 const FATIGUE_DRIVEN_MULT := 0.5         # Driven people mind the grind less
 
-const JOB_WORDS := {"GUARD": "guard duty", "GARDENER": "garden duty", "FORAGER": "the road",
-	"RESEARCHER": "research", "BUILDER": "construction", "PLOT_BUILDER": "construction", "SYNTHESIZER": "the lab work"}
+const JOB_WORDS := {"IDLE": "doing nothing", "GARDENER": "the garden", "FORAGER": "foraging",
+	"RESEARCHER": "the old books", "SYNTHESIZER": "the rite"}
 
 ## The farm's garden plots live here: one soil value per plot (a built plot adds one).
 static var soil: Array[float] = []

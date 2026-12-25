@@ -7,11 +7,9 @@ extends Node
 ## and again when night falls):
 ## - bass pad: always, even after losing
 ## - high pad: always, until you lose (it's the last layer to go)
-## - drums: mornings only, if 1 or fewer people are infected and the farm isn't stressed
+## - drums: mornings only, if 1 or fewer people are infected
 ## - bass loop: mornings only, if 1 or fewer people are infected
-## - guitar: mornings only, if there's more food than mouths (residents + you) and the farm isn't stressed
-##   (stressed: the average stress of everyone home is HIGH_STRESS or more)
-## - drums and guitar also stay out for good once the outbreak wave has hit (after Balance.WAVE_DAY)
+## - guitar: mornings only, if there's more food than mouths (residents + you)
 ## - glitter: mornings only, if fewer than half the farm is infected
 ## - swells: day and night; after night SWELLS_SAFE_NIGHTS they stop if half or
 ##   more of the farm is infected or there's less food than mouths
@@ -30,7 +28,6 @@ const STEMS := [
 const MUSIC_VOLUME_DB := -6.0          # Overall music volume
 const FADE_SECONDS := 4.8              # Two bars at 100 bpm
 const SWELLS_SAFE_NIGHTS := 10         # Swells can't drop out before this night
-const HIGH_STRESS := 5.0               # Average stress at which drums and guitar drop out
 ## false: "infected" means people the player KNOWS are infected (shown as Infected).
 ## true: it counts hidden infections too, so the music would hint at them.
 const USE_HIDDEN_INFECTIONS := false
@@ -84,10 +81,9 @@ func _morning_rises() -> void:
 	var infected := _infected_count()
 	_fade("bass_pad", true)
 	_fade("high_pad", true)
-	var calm := _average_stress() < HIGH_STRESS and GameState.day <= Balance.WAVE_DAY   # The wave silences them
-	_fade("drums", infected <= 1 and calm)
+	_fade("drums", infected <= 1)
 	_fade("bass_loop", infected <= 1)
-	_fade("guitar", GameState.meals > _mouths() and calm)
+	_fade("guitar", GameState.meals > _mouths())
 	_fade("glitter", _infected_ratio() < 0.5)
 	_fade("swells", _swells_on())
 
@@ -132,14 +128,6 @@ func _infected_ratio() -> float:
 	return 0.0 if people == 0 else float(_infected_count()) / people
 
 
-func _average_stress() -> float:
-	var people := _farm()
-	if people.is_empty():
-		return 0.0
-	var total := 0.0
-	for r: Resident in people:
-		total += r.stress
-	return total / people.size()
 
 
 func _mouths() -> int:

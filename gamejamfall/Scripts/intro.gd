@@ -3,6 +3,8 @@ extends Control
 ## bottom sixth of the screen. Fades through black between parts, then starts
 ## the game (Main.tscn, which fades in from black). Esc skips the whole intro.
 ## Text lives in Dialogue/intro.dialogue (cues intro_1, intro_2, ...).
+## The first run plays all six screens; later runs start at screen 5 (the possession and
+## this run's sign). The run's signs are picked here (Rot.prepare), so screen 5 can name one.
 
 const INTRO_DIALOGUE: DialogueResource = preload("res://Dialogue/intro.dialogue")
 const FADE_TIME := 0.6
@@ -10,16 +12,17 @@ const NEXT_SCENE := "res://Scenes/Main.tscn"
 
 ## One entry per part, in order. null = plain black background.
 const PARTS: Array = [
-	null,                                                 # intro_1: black
-	preload("res://Sprites/intro/tv.png"),                # intro_2: TV broadcast
-	null,                                                 # intro_3: black
-	preload("res://Sprites/intro/fence.png"),             # intro_4: fence
-	preload("res://Sprites/intro/box.png"),               # intro_5: box of test strips
-	preload("res://Sprites/background_command.png"),      # intro_6: PLACEHOLDER, swap for the real art
+	preload("res://Sprites/intro/open_1.png"),            # intro_1: the barn burning
+	preload("res://Sprites/intro/open_2.png"),            # intro_2: working the field, the fire behind
+	preload("res://Sprites/intro/open_3.png"),            # intro_3: reading on the bed
+	preload("res://Sprites/intro/open_4.png"),            # intro_4: a face before the flames
+	preload("res://Sprites/intro/open_5.png"),            # intro_5: a hand at the curtain
+	preload("res://Sprites/intro/open_6.png"),            # intro_6: the house burning, seen from inside
 ]
+const LATER_RUNS_START := 4            # From the second run on, start at intro_5
 
-## Static (picture and sound) per part, 0 = none. intro_3 is the broadcast turning to static.
-const PART_STATIC: Array = [0.0, 0.0, 0.45, 0.0, 0.0, 0.0]
+## Static (picture and sound) per part, 0 = none.
+const PART_STATIC: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 const STATIC_SOUND_DB := -4.0          # Static sound volume at full part strength
 
 @onready var _background: TextureRect = $Background
@@ -38,14 +41,17 @@ func _ready() -> void:
 	sound.loop = true
 	_static_sound.stream = sound
 	add_child(_static_sound)
-	for i in PARTS.size():
+	Rot.prepare()                                         # This run's signs: screen 5 names one
+	var values := {"symptom": Rot.SYMPTOM_PHRASES[Rot.confirmed[0]]}
+	var first := 0 if Tutorial.runs_started == 0 else LATER_RUNS_START
+	for i in range(first, PARTS.size()):
 		if _leaving: return
 		_background.texture = PARTS[i]
 		_dialogue.text_label.text = ""
 		_set_static(PART_STATIC[i])
 		await _tween_fade(0.0)
 		if _leaving: return
-		await _dialogue.play(INTRO_DIALOGUE, "intro_%d" % (i + 1))
+		await _dialogue.play(INTRO_DIALOGUE, "intro_%d" % (i + 1), [values])
 		if _leaving: return
 		await _tween_fade(1.0)
 		_set_static(0.0)

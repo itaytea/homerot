@@ -1,74 +1,90 @@
 class_name Resident
 extends RefCounted
+## A person: a visitor at the door, a resident, or you (GameState.player).
 
-#-- general values --
-
-#status on farm
 enum Status {UNKNOWN, INCONCLUSIVE, POSITIVE, NEGATIVE}
-enum Task { IDLE, GUARD, GARDENER, FORAGER, RESEARCHER, LAB, SYNTHESIZER, BUILDER, PLOT_BUILDER }
+enum Task { IDLE, GUARD, GARDENER, FORAGER, RESEARCHER, LAB, SYNTHESIZER }
 
-#possible names: waiting on sam to make list
-const NAMES := ["Itay", "Darinah", "Sam", "Keira", "Cameron", "Joan", "Iwa", 
-"August", "Kier", "Harini", "Breanna", "Kailey", 
-"Audrey", "Claire", "Jared", "Ian", 
+## Personality (from the main game, see PersonalityData): two attributes, each two of the
+## seven traits. Their honesty (trait_name) comes from those traits (see honesty()), and
+## decides how they bend what they tell you (Rot.talk_news / Rot.talk_about_you):
+##   selfish   - frames their enemies; honest about everyone else (and about you)
+##   pleaser   - lies about you (always "you look fine") and covers for their friends
+##   paranoid  - invents signs on people they've never shared a room or job with
+## Each is wrong in one known way, so what they say can be worked out.
+const TRAITS := ["selfish", "pleaser", "paranoid"]
+
+const NAMES := ["Itay", "Darinah", "Sam", "Keira", "Cameron", "Joan", "Iwa",
+"August", "Kier", "Harini", "Breanna", "Kailey",
+"Audrey", "Claire", "Jared", "Ian",
 "Jamie", "Aiden", "AJ", "DJ", "Soda", "Jimmy", "Corey",
 "Micheal", "Arman", "Joey", "Owen", "Casper",
 "Chloe", "Ash", "Noelle", "Anthony", "James", "Williamson", "Marcus", "Justin",
 "Kiran", "Meg", "Annaliese", "Christian", "Tina", "Ronan", "Rachel",
-"Finn", "Will", "Emma", "James", "Deirdre", "Anila", "Sadie", "Arley"]
+"Finn", "Will", "Emma", "Deirdre", "Anila", "Sadie", "Arley", "Valentina", "Ido"]
 
-# -- resident specific values --
-
-#identity
+# -- identity --
 var name : String
-var portrait_id: int #for now, if darinah decides to have a randomized system itll be different
+var portrait_id: int
 var base_id: int
 var clothes_id: int
 var face_id: int
 var hair_id: int
-var dialogue_id: int
 var voice: int          # Tone of voice for their text blips at the door: 0 low, 1 medium, 2 high
-#sickness - hidden variables
-var is_infected := false
-var days_until_death:= -1 #-1 if healthy
-var is_dead := false
-
-#personality (prototype) - hidden from the player, see Scripts/Personality/
-var id: int                     # Unique per person, for relationships
-var attributes: Array = []      # 2 attribute names from PersonalityData.ATTRIBUTES
-var stress := PersonalityData.STRESS_START
-var hunger := 0                 # Nights in a row without food
-var hoard := 0                  # Hoarder: meals hidden away
-var refused_day := -1           # Paranoid: the day they last refused a test (no asking again that day)
-var rest_until := -1            # Can only rest (Idle) up to and including this day: collapsed, or hurt on the road
-var hurt := false               # Resting because they got hurt (not just worn out)
-var thefts := 0                 # Selfish: times they've stolen food (they get bolder)
-var garden_skill := false       # Got good at gardening (GREEN_THUMB_NIGHTS in a row)
-var is_raider := false          # A raiding party at the door, not a person to let in
-var raid_demand := 0            # Meals the raiders want ({{raid_demand}} in visitors.dialogue)
+var id: int             # Unique per person, for relationships
+var trait_name := "paranoid"   # Honesty: one of TRAITS, from their personality (honesty())
+var is_player := false
 static var _next_id := 1
 
-#sickness - known variables
-var known_status: Status = Status.UNKNOWN
+# -- personality (hidden; ported from the main game) --
+var attributes: Array = []      # 2 attribute names from PersonalityData.ATTRIBUTES
+var stress := PersonalityData.STRESS_START
+var hoard := 0                  # Hoarder: meals hidden away
+var thefts := 0                 # Selfish: times they've stolen food (they get bolder)
+var garden_skill := false       # Got good at gardening (GREEN_THUMB_NIGHTS in a row)
+var shared_with := {}           # Resident ids they've ever shared a room or a job with (paranoid)
 
-#farm status
+# -- the rot (hidden) --
+var is_infected := false
+var rot_night := 0      # Nights since they caught it
+var onset_night := 3    # Signs start showing from this night
+var contagious_night := 4   # From this night they infect their roommate
+var is_dead := false
+var was_possessed := false   # Ever possessed this run (for the reckoning at the end)
+var fate := ""               # How they left the house: "died of it", "cast out", ... ("" = still there)
+## What they've seen lately: [{who: Resident, symptom: String, night: int}]
+var memory: Array = []
+var shown_tonight: Array[String] = []   # The signs they showed last night
+var slept_beside_player := false        # Shared your room last night: the only signs you see by day
+var worked := -1          # The job they did today (set at nightfall; -1 for you), for job signs and job spread
+var job_exposure := 0     # Days in a row they've worked beside someone contagious (2 and they catch it)
+var back_today := false   # Came home from foraging tonight
+var hungry_tonight := false
+
+# -- what you know --
+var known_status: Status = Status.UNKNOWN
+var tested_day := -1    # The day of their last test (a Clear result goes out of date)
+
+# -- the farm --
 var days_on_farm := 0
 var task: Task = Task.IDLE
 var is_away := false
 var forage_days_left := 0
+var hunger := 0         # Nights without food in total (it adds up)
+var rest_until := -1    # Can only rest (Idle) up to and including this day: hurt on the road
+var hurt := false
 
-	#create new visitor
+
+## A new visitor. `infect_chance`: how likely they are to arrive with the rot.
 static func random(infect_chance: float) -> Resident:
 	var r := Resident.new()
 	r.name = NAMES.pick_random()
 	r.id = _next_id
 	_next_id += 1
-	# Two different attributes; the first one decides which greeting they use at the door
 	var names: Array = PersonalityData.ATTRIBUTES.keys()
 	names.shuffle()
 	r.attributes = [names[0], names[1]]
-	var sets: Array = DialogueGreetings.SETS.get(r.attributes[0], [])
-	r.dialogue_id = sets.pick_random() if sets.size() > 0 else 0
+	r.trait_name = r.honesty()
 	r.voice = randi() % 3
 	r.portrait_id = randi() % Balance.PORTRAIT_COUNT
 	r.base_id = randi() % Balance.BASE_COUNT
@@ -76,81 +92,97 @@ static func random(infect_chance: float) -> Resident:
 	r.face_id = randi() % Balance.FACE_COUNT
 	r.hair_id = randi() % Balance.HAIR_COUNT
 	if randf() < infect_chance:
-		r.is_infected = true
-		#has a chance to be a few days into the infection already
-		r.days_until_death = randi_range(1, Balance.DISEASE_DAYS) 
+		r.infect(randi_range(0, Balance.VISITOR_MAX_NIGHT))   # Maybe a few nights in already
 	return r
 
-# -- Disease functions --
 
-#fresh infection
-#caught from someone who died (or a fight): the player sees who caught it, so their status is known
-func infect() -> void:
+## You. Not in GameState.residents, but you have a bed, a figure on the farm, a row in the
+## list, and you can catch it. Clicking yourself lets you test yourself.
+static func make_player() -> Resident:
+	var r := Resident.new()
+	r.name = "You"
+	r.is_player = true
+	r.id = 0
+	r.voice = randi() % 3
+	r.base_id = randi() % Balance.BASE_COUNT
+	r.clothes_id = randi() % Balance.CLOTHES_COUNT
+	r.face_id = randi() % Balance.FACE_COUNT
+	r.hair_id = randi() % Balance.HAIR_COUNT
+	return r
+
+
+# -- the rot --
+
+## They catch it (silently: nobody knows until a test, or the signs).
+func infect(nights_in := 0) -> void:
 	if is_infected or is_dead:
 		return
 	is_infected = true
-	days_until_death = Balance.DISEASE_DAYS
-	known_status = Status.POSITIVE
+	was_possessed = true
+	rot_night = nights_in
+	onset_night = Balance.SYMPTOM_ONSET
+	contagious_night = Balance.CONTAGIOUS_FROM
 
-#checks if person dies, called once a night
+func shows_signs() -> bool:
+	return is_infected and rot_night >= onset_night
+
+func is_contagious() -> bool:
+	return is_infected and rot_night >= contagious_night
+
+## One more night with the rot. Returns true if it killed them.
 func tick_disease() -> bool:
 	if not is_infected or is_dead:
 		return false
-	days_until_death -= 1
-	if days_until_death <= 0:
+	rot_night += 1
+	if rot_night >= Balance.DEATH_NIGHT:
 		is_dead = true
 		return true
 	return false
 
-#reveals pos or neg upon a test, script calling should spend the meal
-#can fail (TEST_FAIL_CHANCE) and come back inconclusive; the player may test again
-#an infected person can also wrongly test Clear (TEST_FALSE_NEGATIVE_CHANCE); the player isn't told
-func run_test(fail_chance: float = Balance.TEST_FAIL_CHANCE) -> void:
-	if randf() < fail_chance:
-		known_status = Status.INCONCLUSIVE
-		return
-	if is_infected and randf() >= Balance.TEST_FALSE_NEGATIVE_CHANCE:
-		known_status = Status.POSITIVE
-	else:
-		known_status = Status.NEGATIVE
+## A test strip. Always right, but only about today.
+func run_test() -> void:
+	known_status = Status.POSITIVE if is_infected else Status.NEGATIVE
+	tested_day = GameState.day
 
-## Paranoid prototype: refused a test today (shows as "Refused"; ask again tomorrow).
-func refused_today() -> bool:
-	return refused_day == GameState.day
+## A Clear from before today: they may have caught it since.
+func clear_is_old() -> bool:
+	return known_status == Status.NEGATIVE and tested_day < GameState.day
 
-## Collapsed or hurt: Idle today, no other job.
+## A test would still tell you something new.
+func can_be_tested() -> bool:
+	return known_status != Status.POSITIVE and not (known_status == Status.NEGATIVE and tested_day == GameState.day)
+
+## Something they saw: "who" showed "symptom".
+func remember(who: Resident, symptom: String) -> void:
+	memory.append({"who": who, "symptom": symptom, "night": GameState.day})
+
+func forget_old() -> void:
+	memory = memory.filter(func(m): return GameState.day - m.night < Balance.MEMORY_NIGHTS and not m.who.is_dead)
+
+
+# -- the farm --
+
+## Hurt on the road: Idle today, no other job.
 func resting() -> bool:
 	return GameState.day <= rest_until
 
 func rest_days_left() -> int:
 	return rest_until - GameState.day + 1
 
-#untested or inconclusive: a test would still tell you something
-func can_be_tested() -> bool:
-	return known_status == Status.UNKNOWN or known_status == Status.INCONCLUSIVE
-
-# -- Tasks --
-
-#checks if person is alive and on farm
 func is_present() -> bool:
 	return not is_away and not is_dead
 
-#assings task to person
 func set_task(new_task: Task) -> void:
 	if not is_present():
 		return
 	task = new_task
 
-#foragers leave when the day ends (GameState calls this), so the player can change their mind until then
+## Foragers leave when the day ends (GameState calls this), so the player can change their mind until then.
 func depart() -> void:
 	is_away = true
-	forage_days_left = Balance.LAB_DAYS if task == Task.LAB else Balance.FORAGE_DAYS
-	#they might catch it out there; unlike infect(), the player isn't told
-	if not is_infected and randf() < Balance.ROAD_INFECT_CHANCE:
-		is_infected = true
-		days_until_death = Balance.DISEASE_DAYS
-		
-#call at night for anyone away. GameState wil later check is_dead:
+	forage_days_left = Balance.FORAGE_DAYS
+
+## Called at night for anyone away. Returns true when they're due home.
 func tick_forage() -> bool:
 	if not is_away:
 		return false
@@ -161,19 +193,16 @@ func return_home() -> void:
 	is_away = false
 	forage_days_left = 0
 	task = Task.IDLE
-	#anyone back from the road might have caught it, so an old Clear result no longer counts
-	if known_status != Status.POSITIVE:
-		known_status = Status.UNKNOWN
 
-# -- diaplay helpers, return String for UI --
-func status_text(current_day: int = -1) -> String:
-	if refused_today():
-		return "Refused"
+
+# -- display helpers --
+
+func status_text() -> String:
 	match known_status:
 		Status.POSITIVE:
-			return "Infected"
+			return "Possessed"
 		Status.NEGATIVE:
-			return "Clear"
+			return "Clear" if tested_day == GameState.day else "Clear d%d" % tested_day
 		Status.INCONCLUSIVE:
 			return "Inconclusive"
 		_:
@@ -181,9 +210,9 @@ func status_text(current_day: int = -1) -> String:
 
 func task_text() -> String:
 	if is_away:
-		return "foraging (%dd)" % forage_days_left
+		return "foraging (%dw)" % forage_days_left
 	return Task.keys()[task].capitalize()
-	
+
 # -- personality helpers --
 
 ## Trait -> how many times this person has it (1, or 2 if both attributes share it)
@@ -200,7 +229,20 @@ func has_trait(t: String) -> bool:
 func has_attribute(a: String) -> bool:
 	return a in attributes
 
+## How they bend the truth, from their traits: anyone Selfish frames their enemies; otherwise
+## anyone Social is a pleaser; everyone else (Skeptic, Volatile, Withdrawn, Driven,
+## Intelligent) is paranoid about people they don't know.
+func honesty() -> String:
+	if has_trait("Selfish"):
+		return "selfish"
+	if has_trait("Social"):
+		return "pleaser"
+	return "paranoid"
+
+func has_shared_with(o: Resident) -> bool:
+	return shared_with.has(o.id)
+
 # debug only
 func debug_text() -> String:
-	var clock := "healthy" if not is_infected else "%dd days left" % days_until_death
-	return "%s | %s | %s | %s%s" % [name, clock, task_text(), " / ".join(attributes), " | Dead" if is_dead else ""]
+	var clock := "healthy" if not is_infected else "night %d (signs %d, spreads %d)" % [rot_night, onset_night, contagious_night]
+	return "%s | %s | %s | %s (%s)%s" % [name, clock, task_text(), " / ".join(attributes), trait_name, " | Dead" if is_dead else ""]

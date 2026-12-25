@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/intro.gd" id="1_intro"]
+[ext_resource type="Script" uid="uid://c1tmwa53ruxe5" path="res://Scripts/UI/dialogue_box.gd" id="2_box"]
+[ext_resource type="Shader" uid="uid://d000fief80d6w" path="res://Shaders/tv_static.gdshader" id="3_static"]
+
+[sub_resource type="ShaderMaterial" id="static_mat"]
+shader = ExtResource("3_static")
+shader_parameter/intensity = 0.0
+
+[sub_resource type="Gradient" id="fade_gradient"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.8)
+
+[sub_resource type="GradientTexture2D" id="fade_texture"]
+gradient = SubResource("fade_gradient")
+width = 1
+height = 14
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[node name="Intro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_intro")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+
+[node name="Static" type="ColorRect" parent="."]
+material = SubResource("static_mat")
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+
+[node name="TextBox" type="Control" parent="."]
+layout_mode = 0
+offset_top = 104.0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+
+[node name="TopFade" type="TextureRect" parent="TextBox"]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 14.0
+mouse_filter = 2
+texture = SubResource("fade_texture")
+expand_mode = 1
+
+[node name="Box" type="ColorRect" parent="TextBox"]
+layout_mode = 0
+offset_top = 14.0
+offset_right = 240.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="DialogueBox" type="Control" parent="TextBox" node_paths=PackedStringArray("text_label")]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 14.0
+offset_right = 232.0
+offset_bottom = 31.0
+mouse_filter = 2
+script = ExtResource("2_box")
+text_label = NodePath("Text")
+
+[node name="Text" type="RichTextLabel" parent="TextBox/DialogueBox"]
+layout_mode = 0
+clip_contents = false
+offset_right = 224.0
+offset_bottom = 17.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_constants/line_separation = 1
+theme_override_font_sizes/normal_font_size = 8
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

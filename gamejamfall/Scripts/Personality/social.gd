@@ -7,11 +7,13 @@ extends Node
 ## Numbers live in PersonalityData. F1 shows a debug panel with everything hidden.
 
 
-## Jobs that people do together (their chemistry matters). Guard and Forage are solo.
-const SHARED_TASKS := [Resident.Task.GARDENER, Resident.Task.RESEARCHER, Resident.Task.BUILDER, Resident.Task.PLOT_BUILDER]
+## homerot cult: ported from the main game. No door, guard or building here; sharing a room
+## counts like sharing a job for relationships (see after_night).
+
+## Jobs that people do together (their chemistry matters). Forage is solo.
+const SHARED_TASKS := [Resident.Task.GARDENER, Resident.Task.RESEARCHER]
 const TASK_JOB := {
-	Resident.Task.GUARD: "guard", Resident.Task.GARDENER: "garden", Resident.Task.FORAGER: "forage",
-	Resident.Task.RESEARCHER: "research", Resident.Task.BUILDER: "build", Resident.Task.PLOT_BUILDER: "build",
+	Resident.Task.GARDENER: "garden", Resident.Task.FORAGER: "forage", Resident.Task.RESEARCHER: "research",
 }
 
 var trust := PersonalityData.TRUST_START
@@ -60,13 +62,13 @@ func on_admit(_r: Resident) -> void:
 	_admitted_today += 1
 
 
-func on_exile(r: Resident) -> void:
+func on_exile(r: Resident, how := "exiling") -> void:
 	_exiled_today.append(r)
 	# The ones who demanded this exile (an ultimatum) got what they wanted: they don't gossip about it
 	var involved: Array = [r]
 	if not ultimatum.is_empty() and ultimatum.target == r:
 		involved += ultimatum.by
-	_trust_hit(PersonalityData.TRUST_EXILE, "you exiling %s" % r.name, involved)
+	_trust_hit(PersonalityData.TRUST_EXILE, "you %s %s" % [how, r.name], involved)
 	for o in _present():
 		if o == r or is_friend(o, r): continue      # Friends grieve tonight instead (+3, see _grieve)
 		o.stress = minf(o.stress + 0.5, 10.0)
@@ -92,7 +94,7 @@ func night_events() -> void:
 		var t := r.traits()
 		# Selfish: steals when hungry or stressed
 		if t.has("Selfish") and GameState.meals > 0:
-			_add(candidates, 0.05 + 0.04 * r.stress + 0.25 * r.hunger, _theft.bind(r))
+			_add(candidates, 0.05 + 0.04 * r.stress + 0.15 * r.hunger, _theft.bind(r))   # Hunger adds up here, so a smaller step than the main game
 		# Hoarder: quietly hides a meal most nights; sometimes the stash is found
 		if r.has_attribute("Hoarder"):
 			if r.hoard >= 3: _add(candidates, 0.3, _stash_found.bind(r))
@@ -148,9 +150,6 @@ func night_events() -> void:
 		var match_ := _best_match(r)
 		if match_ != null:
 			_add(candidates, (0.06 + 0.04 * chemistry(r, match_)) * (1.5 if t.has("Social") else 1.0), _bonded.bind(r, match_))
-		# A good guard keeps a sharp watch
-		if r.task == Resident.Task.GUARD and job_score(r) >= 2:
-			_add(candidates, 0.2, _night_watch.bind(r))
 		# Low trust: people refuse to work
 		if trust < PersonalityData.TRUST_DISSENT and r.task != Resident.Task.IDLE:
 			_add(candidates, 0.25, _refuse_work.bind(r))
@@ -209,8 +208,8 @@ func _track_pacing() -> void:
 	_quiet_nights = _quiet_nights + 1 if _last_notable <= PersonalityData.QUIET_NIGHT else 0
 
 
-## Eating: unfed people get hungrier (and stressed); fed people reset.
-## Returns the residents who starved (GameState removes them).
+## Eating: unfed people get hungrier (and stressed). Hunger adds up over the run: being fed
+## doesn't reset it. Returns the residents who starved (GameState removes them).
 func feed(unfed: Array) -> Array:
 	var starved := []
 	var hungry_names := []
@@ -220,13 +219,12 @@ func feed(unfed: Array) -> Array:
 				GameState._event("own_supplies", {"name": r.name})
 				continue
 			r.hunger += 1
+			r.hungry_tonight = true
 			r.stress = minf(r.stress + PersonalityData.UNFED_STRESS + (1.0 if r.has_trait("Selfish") else 0.0), 10.0)
-			if r.hunger >= PersonalityData.HUNGER_DEATH:
+			if r.hunger >= Balance.HUNGER_DEATH:
 				starved.append(r)
 			else:
 				hungry_names.append(r.name)
-		else:
-			r.hunger = 0
 	# On a night with no food at all, the report already said everyone went hungry
 	var no_food := GameState.events.any(func(e): return e.type == "no_food")
 	if not hungry_names.is_empty() and not no_food:
@@ -247,7 +245,7 @@ func after_night(unfed: Array) -> void:
 	var people := _present()
 	
 	# Relationships drift: a little for everyone under one roof, more between people
-	# sharing a job (chemistry decides which way)
+	# sharing a job or a room (chemistry decides which way)
 	for i in people.size():
 		for j in range(i + 1, people.size()):
 			var a: Resident = people[i]
@@ -255,6 +253,8 @@ func after_night(unfed: Array) -> void:
 			var c := chemistry(a, b)
 			var drift := c * PersonalityData.REL_HOME_STEP + PersonalityData.REL_HOME_FAMILIARITY
 			if a.task == b.task and a.task in SHARED_TASKS:
+				drift += c * PersonalityData.REL_STEP + PersonalityData.REL_FAMILIARITY
+			if GameState.roommate_of(a) == b:
 				drift += c * PersonalityData.REL_STEP + PersonalityData.REL_FAMILIARITY
 			change_rel(a, b, drift)
 	# People out on the road together look after each other
@@ -281,7 +281,7 @@ func after_night(unfed: Array) -> void:
 		if r.has_trait("Withdrawn") and not mates.is_empty(): up += 1.0
 		if r.has_attribute("Lone wolf") and not mates.is_empty(): up += 1.0
 		if r.has_trait("Social") and _friends(r).is_empty(): up += 0.5
-		if r.has_trait("Intelligent") and r.task in [Resident.Task.GARDENER, Resident.Task.BUILDER, Resident.Task.PLOT_BUILDER, Resident.Task.GUARD]: up += 0.5
+		if r.has_trait("Intelligent") and r.task == Resident.Task.GARDENER: up += 0.5
 		if r.has_trait("Skeptic") and _admitted_today > 0: up += 0.5
 		if r.has_attribute("Team player") and r.task != Resident.Task.IDLE and mates.is_empty(): up += 0.5
 		if trust < PersonalityData.TRUST_LOW: up += 0.5
@@ -366,18 +366,6 @@ func job_score(r: Resident, job := "") -> int:
 func garden_yield(r: Resident, base: int) -> int:
 	return maxi(0, base + floori(job_score(r, "garden") * PersonalityData.GARDEN_PER_POINT))
 
-## Did tonight's guard doze off? (Only guards with a negative score can.)
-func guard_dozed() -> bool:
-	var guards := _present().filter(func(r): return r.task == Resident.Task.GUARD)
-	if guards.is_empty(): return false
-	var best: Resident = guards[0]
-	for g in guards:
-		if job_score(g) > job_score(best): best = g
-	var s := job_score(best)
-	if s < 0 and randf() < -s * PersonalityData.GUARD_ASLEEP_PER_POINT:
-		GameState._event("guard_asleep", {"name": best.name})
-		return true
-	return false
 
 
 # ================================================================ Events
@@ -389,7 +377,6 @@ func _theft(r: Resident) -> void:
 	var amount := mini(want, GameState.meals)
 	if amount <= 0: return
 	GameState.meals -= amount
-	r.hunger = 0
 	GameState._event("food_stolen_bold" if bold else "food_stolen", {"amount": amount})
 	# Someone may name a culprit: Skeptics and Gossips notice, others sometimes do
 	var witnesses := _present().filter(func(o): return o != r)
@@ -442,8 +429,7 @@ func _fight(r: Resident, target: Resident) -> void:
 		pair.shuffle()
 		GameState._event("fight", {"a": pair[0], "b": pair[1]})
 		return
-	target.is_dead = true
-	GameState.residents.erase(target)
+	GameState.kill(target, "killed in a fight")
 	note_death(target)
 	GameState._event("fight_killed", {"name": target.name, "killer": r.name})
 	if target.is_infected and not r.is_infected:
@@ -533,7 +519,7 @@ func _slip_away(r: Resident) -> void:
 	if r.has_attribute("Lone wolf"):
 		taken = mini(randi_range(1, 2), maxi(GameState.meals, 0))
 		GameState.meals -= taken
-	GameState.residents.erase(r)
+	GameState.leave_for_good(r, "slipped away")
 	GameState._event("slipped_away", {"name": r.name, "amount": taken})
 	_grieve(r, "slipped away")                      # Their friends take it hard
 
@@ -547,7 +533,7 @@ func _comfort(r: Resident, other: Resident) -> void:
 ## their meal to one of them and go hungry instead. Returns the new list of who goes without.
 ## Givers: not Selfish, not hungry themselves, not the other's enemy. A friend is likeliest.
 func _can_give(g: Resident, u: Resident, unfed: Array, gave: Array) -> bool:
-	return not g in unfed and not g in gave and g.hunger == 0 and not g.has_trait("Selfish") and not is_enemy(g, u)
+	return not g in unfed and not g in gave and g.hunger < Balance.HUNGER_DEATH - 1 and not g.has_trait("Selfish") and not is_enemy(g, u)
 
 func share_meals(unfed: Array) -> Array:
 	var result := unfed.duplicate()
@@ -593,10 +579,6 @@ func _maybe_defend(accused: Resident, accuser: Resident) -> void:
 			change_rel(o, accused, PersonalityData.REL_DEFENDED)
 			change_rel(o, accuser, -1.0)
 			return
-
-func _night_watch(r: Resident) -> void:
-	trust = minf(trust + 2.0, 100.0)
-	GameState._event("night_watch", {"name": r.name})
 
 func _refuse_work(r: Resident) -> void:
 	r.task = Resident.Task.IDLE
@@ -734,7 +716,7 @@ func _check_ultimatum() -> void:
 		return
 	GameState._event("ultimatum_left", {"names": names, "target": target.name})
 	for o: Resident in by:
-		GameState.residents.erase(o)
+		GameState.leave_for_good(o, "walked out")
 		_grieve(o, "left")
 
 
@@ -781,8 +763,8 @@ func _process(_delta: float) -> void:
 		var job: String = TASK_JOB.get(r.task, "")
 		var job_txt := "" if job == "" else "  %s %+d" % [job, job_score(r)]
 		var away := " (away)" if r.is_away else ""
-		lines.append("%s%s: %s  S%.1f H%d%s x%d%s" % [r.name, away, " / ".join(r.attributes), r.stress, r.hunger,
-			job_txt, Pressures.streak(r), "  SICK" if r.is_infected else ""])
+		lines.append("%s%s: %s (%s)  S%.1f H%d%s x%d%s" % [r.name, away, " / ".join(r.attributes), r.trait_name, r.stress, r.hunger,
+			job_txt, Pressures.streak(r), "  POSSESSED" if r.is_infected else ""])
 		var ties := []
 		for o in GameState.residents:
 			if o == r: continue
@@ -791,8 +773,4 @@ func _process(_delta: float) -> void:
 			elif r.id < o.id and absf(rel(r, o)) >= 2.0: ties.append("%s %+.0f" % [o.name, rel(r, o)])
 		if not ties.is_empty():
 			lines.append("   " + "  ".join(ties))
-	if not GameState.visitors.is_empty():
-		lines.append("At the door:")
-		for v in GameState.visitors:
-			lines.append("   %s: %s%s" % [v.name, " / ".join(v.attributes), "  SICK" if v.is_infected else ""])
 	_debug.text = "\n".join(lines)

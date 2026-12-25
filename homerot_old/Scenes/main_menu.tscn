@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cipeqvceilot1"]
+
+[ext_resource type="Script" path="res://Scripts/mainmenu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://Sprites/TITLE CARD.png" id="2_title"]
+
+[sub_resource type="StyleBoxEmpty" id="btn_empty"]
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+bg_color = Color(1, 1, 1, 0.15)
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+bg_color = Color(0, 0, 0, 0.15)
+
+[node name="Mainmenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_menu")
+
+[node name="TitleCard" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+texture = ExtResource("2_title")
+
+[node name="Start" type="Button" parent="."]
+layout_mode = 0
+offset_left = 79.0
+offset_top = 99.0
+offset_right = 163.0
+offset_bottom = 121.0
+theme_override_styles/normal = SubResource("btn_empty")
+theme_override_styles/hover = SubResource("btn_hover")
+theme_override_styles/pressed = SubResource("btn_pressed")
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 135.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
