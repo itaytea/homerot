@@ -90,7 +90,8 @@ Each mass, the report:
     something; when they didn't, names a sign on someone they've never shared a room or a
     job with.
   - Everyone sees you, so anyone can say how you seem.
-- **Food:** 3 plots at 2 meals each feed exactly a full house. Every lost pair of hands
+- **Food:** 2 plots (so at most 2 gardeners; Garden greys out for everyone else) at 2 meals
+  each. That feeds four of the six of you, so foraging matters every week. Every lost pair of hands
   costs food or the rite. Foraging is the only way ahead.
 - **The clock:** the rite (study to 100%, then one person keeps it 3 masses in a row) must
   be done by the twentieth mass.

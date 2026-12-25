@@ -91,6 +91,7 @@ const SYNTAX = ["~", "#", "%", "=>", "- ", "if ", "elif ", "else", "do ", "set "
 const cues = new Map();     // id -> the game's version (from GitHub)
 const drafts = new Map();   // id -> my unsaved version
 const MARKS = "dialogue-marks.json";
+try { localStorage.removeItem("dd-done"); } catch (e) {}   // An older Desk's "No changes needed" clicks
 let marks = {ai: {}, misfit: {}};
 let done = new Set();
 const doneDraft = new Set();
@@ -265,6 +266,7 @@ async function load() {
     for (const d of DLG.toDocs(f, model, setAttr)) next.set(idOf(f, d.name), d);
   }
   for (const [id, d] of [...drafts]) {
+    if (!FILES[d.file]) { drafts.delete(id); continue; }   // Left over from an older Desk (e.g. Visitors)
     const cur = next.get(id);
     if (d.isNew) { if (cur) d.conflict = true; continue; }
     if (cur && same(cur, d)) { drafts.delete(id); continue; }
@@ -278,14 +280,14 @@ async function load() {
 }
 
 async function saveAll() {
-  if (saving || (!drafts.size && !doneDraft.size)) return;
+  if (saving || !drafts.size) return;
   const bad = [...drafts.values()].filter((d) => !d.removed && check(d).some((x) => x.lv === "err"));
   if (bad.length) { alert("Fix the problems marked (!) first:\n\n" + bad.map((d) => FILES[d.file].label + ": " + nice(d.name)).join("\n")); return; }
   let author = store.get("dd-name");
   if (!author) { author = (prompt("Your name (it goes in the save history):") || "").trim(); if (!author) return; store.set("dd-name", author); }
   saving = true; status("Saving…"); paintNav();
   try {
-    const touched = [...new Set([...drafts.values()].map((d) => d.file))];
+    const touched = [...new Set([...drafts.values()].map((d) => d.file))].filter((f) => FILES[f]);
     const docs = allDocs(), files = {};
     for (const f of touched) files[f + ".dialogue"] = DLG.serializeFile(f, docs, fileMeta[f], attrs);
     if (touched.includes("visitors")) files["greetings.gd"] = DLG.greetingsScript(docs.filter((d) => d.file === "visitors"), attrs);
@@ -312,7 +314,7 @@ async function saveAll() {
   } finally { saving = false; paintNav(); }
 }
 function discardAll() {
-  const n = drafts.size + [...doneDraft].filter((id) => !drafts.has(id)).length;
+  const n = drafts.size;
   if (!n || !confirm("Throw away all " + n + " unsaved changes?")) return;
   drafts.clear(); doneDraft.clear(); persist(); render(); status("Changes thrown away");
 }
@@ -381,7 +383,7 @@ function paintNav() {
     const o = h("option", {value: e.key, text: (lv === "err" ? "⚠ " : "") + e.label}); if (sel === e.key) o.selected = true; (grp || pk).append(o);
   }
   if (!ix.children.length) ix.append(h("p", {class: "grp", text: find ? "Nothing matches." : ""}));
-  const n = drafts.size + [...doneDraft].filter((id) => !drafts.has(id)).length;
+  const n = drafts.size;
   $("pending").replaceChildren(...(n ? [
     h("p", {}, h("b", {text: String(n)}), ` unsaved change${n === 1 ? "" : "s"}`),
     h("button", {onclick: saveAll, disabled: saving}, saving ? "Saving…" : "Save to game"), " ",

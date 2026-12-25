@@ -3,6 +3,7 @@ extends Control
 ## The folder on the Command screen (bottom left), one page:
 ## - along the top: WEEK, TALKS left, and MEALS now > after this week (red if short).
 ## - everyone: Summon (a talk, see TalkBox), then their job for the week, a button each.
+##   Garden greys out for everyone else once Balance.GARDEN_PLOTS people garden.
 ## - the rooms: click a bed, then another, to swap who sleeps there.
 ## Click outside it, or press Esc, to close it.
 
@@ -121,6 +122,7 @@ func _build_jobs() -> void:
 				var b := _button(_task_names[task], Vector2(JOB_X + k * (JOB_BUTTON.x + 2), y), JOB_BUTTON)
 				b.toggle_mode = true
 				b.button_pressed = task == r.task
+				b.disabled = task == Resident.Task.GARDENER and not GameState.can_garden(r)   # Both plots taken
 				b.set_meta("job", "%d-%d" % [r.id, task])
 				b.pressed.connect(_on_task.bind(r, task))
 				k += 1

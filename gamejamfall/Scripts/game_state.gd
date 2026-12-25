@@ -235,6 +235,8 @@ func leave_for_good(r: Resident, how: String) -> void:
 	_free_bed(r)
 
 func assign_task(r: Resident, task: Resident.Task) -> void:
+	if task == Resident.Task.GARDENER and not can_garden(r):
+		return                                       # The plots are taken
 	r.set_task(task)
 	residents_changed.emit()
 
@@ -276,7 +278,12 @@ func present_residents() -> Array:
 func everyone_home() -> Array:
 	return [player] + present_residents()
 
-## Only GARDEN_PLOTS gardeners produce; any extra gardeners make nothing.
+## Room on the plots for this person: they already garden, or fewer than GARDEN_PLOTS do.
+func can_garden(r: Resident) -> bool:
+	return r.task == Resident.Task.GARDENER or residents.filter(
+		func(o): return o.is_present() and o.task == Resident.Task.GARDENER).size() < Balance.GARDEN_PLOTS
+
+## Only GARDEN_PLOTS gardeners produce (assign_task won't let more garden anyway).
 func productive_gardeners() -> int:
 	var gardeners := residents.filter(func(r): return r.is_present() and r.task == Resident.Task.GARDENER).size()
 	return mini(gardeners, Balance.GARDEN_PLOTS)

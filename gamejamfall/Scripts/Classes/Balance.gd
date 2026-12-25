@@ -49,7 +49,7 @@ const ALARMIST_WORRY_ABOUT_YOU := 0.5         # ...and the same about you
 ## Food is tight on purpose: three gardeners feed a full house (you and five) with nothing
 ## left over, so every pair of hands that's lost, sent away or kept apart costs either
 ## food or the rite. Foraging is the only way to get ahead.
-const GARDEN_PLOTS := 3                       # Only this many gardeners produce
+const GARDEN_PLOTS := 2                       # At most this many people can garden at once
 const GARDEN_YIELD := 2                       # Meals per gardener
 const FORAGE_DAYS := 2                        # Foragers are away this many nights...
 const FORAGE_MIN := 3                         # ...and bring back this many meals
