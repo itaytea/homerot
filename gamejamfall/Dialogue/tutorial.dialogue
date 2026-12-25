@@ -11,10 +11,7 @@ Watch them while they talk. It shows itself, though most of its signs have ordin
 ~ tip_command
 Open the folder to see who sleeps where and give everyone a job for the week.
 GARDEN grows food. FORAGE sends them away for 2 weeks to bring food back. STUDY works toward the rite, and reveals the other signs.
-Summon someone from the folder to talk (two a week): ask what they've seen, how you seem, or shoot them.
-Some work leaves a mark: gardeners scratch, those who study pout, foragers come home sunburnt. A sign nobody's week explains is real.
-You only see the signs of whoever slept beside you. For everyone else, you have to ask, and each of them bends the truth their own way.
-Swap beds in the folder. From its third mass, it reaches whoever shares the room, and whoever works the same job two weeks running.
+Swap beds in the folder.
 => END
 
 ~ tip_infected
@@ -24,7 +21,6 @@ Someone on your farm is possessed. It will kill them within seven masses, and it
 ~ tip_no_guard
 If there's no guard stationed, people might slip in
 => END
-
 
 ~ tip_lab
 To get the bell, set one person's job to PILGRIM. The trip takes 3 weeks.

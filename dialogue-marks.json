@@ -70,11 +70,6 @@
    "Nobody is out there today. Or nobody left to come.",
    "The road stays empty. No visitors today."
   ],
-  "report.food_rotted": [
-   "Mold got into the stores. {{amount}} meals had to be thrown out.",
-   "Some of the stored food had gone grey and soft. {{amount}} meals lost.",
-   "Too much food, not enough cold. {{amount}} meals rotted."
-  ],
   "report.winter_soon": [
    "The nights are getting colder. Winter is two days away.",
    "Frost on the fence posts this morning. Winter's coming in two days."
@@ -359,53 +354,6 @@
    "{{name}} says there's nobody left out there. Nobody it hasn't reached.",
    "{{name}} stopped counting the weeks. \"What's the point?\""
   ],
-  "report.forager_hurt": [
-   "{{name}} came back limping, carrying {{amount}} meals.",
-   "They need {{days}} days off their feet.",
-   "{{name}} twisted an ankle on the road, but made it back.",
-   "{{amount}} meals. No work for {{days}} days.",
-   "{{name}} came home bleeding from a cut on their arm.",
-   "They brought {{amount}} meals. {{days}} days to heal.",
-   "{{name}} took a fall on the way home, but held on to the bag.",
-   "{{amount}} meals. {{days}} days of rest, at least.",
-   "A dog bit {{name}} on the road. They still got home with {{amount}} meals",
-   "They need {{days}} days to heal."
-  ],
-  "report.food_stolen_bold": [
-   "Whoever is stealing isn't even hiding it now. {{amount}} meals gone.",
-   "The thief is getting greedy. {{amount}} meals vanished overnight.",
-   "A whole shelf of the pantry is empty. {{amount}} meals, gone.",
-   "{{amount}} meals missing. The thief is getting bolder.",
-   "Someone took {{amount}} meals. They know nobody will stop them."
-  ],
-  "report.green_thumb": [
-   "{{name}} has a feel for the soil now. The garden will give more.",
-   "{{name}} knows every row of the garden by heart.",
-   "After weeks in the dirt, {{name}} has become a real gardener.",
-   "{{name}} worked out which plants like shade. The harvest will grow.",
-   "The garden loves {{name}}. Everything they plant comes up strong."
-  ],
-  "report.raid_beaten": [
-   "The raiders came in the night. {{name}} held them off.",
-   "Shouts at the fence. {{name}} drove the raiders away.",
-   "{{name}} fought off the raiders, barely.",
-   "The raiders tried the gate. {{name}} sent them running.",
-   "{{name}} stood their ground. The raiders left empty-handed."
-  ],
-  "report.raid_beaten_well": [
-   "The raiders took one look at {{name}} and ran.",
-   "{{name}} handled the raiders like it was nothing. A born guard.",
-   "Three raiders came. {{name}} sent all three running, unhurt.",
-   "{{name}} was waiting for them. The raiders never got past the gate.",
-   "Nobody gets past {{name}}. The raiders learned that the hard way."
-  ],
-  "report.raid_lost": [
-   "The raiders overpowered {{name}}. They took {{amount}} meals.",
-   "{{name}} didn't survive the raid. {{amount}} meals were taken.",
-   "The raiders cut {{name}} down at the gate and took {{amount}} meals.",
-   "{{name}} fought alone and lost. The raiders left with {{amount}} meals.",
-   "You found {{name}} by the gate at dawn. {{amount}} meals were gone."
-  ],
   "report.raid_unguarded": [
    "Nobody was on guard. The raiders walked in and took {{amount}} meals.",
    "With no guard, the raiders helped themselves. {{amount}} meals gone.",
@@ -449,11 +397,6 @@
   "report.went_hungry": [
    "{{names}} went to bed hungry."
   ],
-  "report.refused_work": [
-   "\"Why should I, when nobody cares about me?\"",
-   "Testing the waters, {{name}} has skipped their duties this week",
-   "{{name}} has seemed resentful lately, and this week they refused to work"
-  ],
   "report.stash_found": [
    "A stash of {{amount}} meals was found under {{name}}'s bed."
   ],
@@ -462,10 +405,6 @@
    "{{name}} looks completley fine, despite not touching their plate all week.",
    "You notice that {{name}} stays around for the end of dinner. Scraping leftovers from other people's plate",
    "You notice {{name}} has been keeping a box underneath their bed"
-  ],
-  "report.full_house": [
-   "Six of you live on the farm, two to a room. They chose to follow you here. They trust you.",
-   "There is no test for it. There is only what you see, and what they tell you."
   ],
   "report.sign_insomnia": [
    "{{name}} didn't sleep. Every time you woke, they were sitting up.",
@@ -528,82 +467,6 @@
    "At the end of the third mass {{name}} rang the bell, and it cracked down the middle.",
    "{{name}} looked at the crack for a long time. Then they smiled at you."
   ],
-  "talk.talk_open": [
-   "% {{name}}: Did anyone see you come for me?",
-   "% {{name}}: Shut the door first. Then ask.",
-   "% {{name}}: Oh, good. I have so much to tell you.",
-   "% {{name}}: You heard about the kitchen. No? Sit down.",
-   "% {{name}}: Whatever they said I took, I didn't.",
-   "% {{name}}: I was just on my way to see you, actually.",
-   "% {{name}}: Is this about the pantry?",
-   "% {{name}}: I can't stay long. I left my things out.",
-   "% {{name}}: You called for me.",
-   "% {{name}}: I was working. What is it.",
-   "% {{name}}: If this is about the fight, they started it.",
-   "% {{name}}: Finally. I've waited all week to talk to you.",
-   "% {{name}}: There's a passage in the old books you should see. Sorry. You first.",
-   "% {{name}}: Oh. Me? Yes. Sorry. Yes.",
-   "% {{name}}: I was hoping you'd call. I have an idea that helps us both.",
-   "% {{name}}: You look like someone who could use a favor.",
-   "% {{name}}: There you are. The house is warmer when you walk through it.",
-   "% {{name}}: You remembered my name. Of course you did.",
-   "% {{name}}: Good. I've been thinking about how we do things here.",
-   "% {{name}}: We need to talk about the others.",
-   "% {{name}}: The back fence is loose. Thought you should know. What is it.",
-   "% {{name}}: I keep my eyes open. Ask.",
-   "% {{name}}: Anything you need. I'll get it done.",
-   "% {{name}}: Put me to work. Please.",
-   "- Seen anything odd?",
-   "- How do I seem to you?",
-   "- Shoot.",
-   "- Never mind."
-  ],
-  "talk.gunpoint": [
-   "% {{name}}: I knew it. I knew it would be you.",
-   "% {{name}}: Who told you? Tell me who told you.",
-   "% {{name}}: Whatever they said about me, it isn't true. Ask anyone.",
-   "% {{name}}: Wait. I can tell you things. I know things.",
-   "% {{name}}: Take it back. Take all of it back. Please.",
-   "% {{name}}: I'll go. I'll go tonight. You'll never see me again.",
-   "% {{name}}: There's food under my bed. It's yours. All of it.",
-   "% {{name}}: I was saving it for us. For all of us.",
-   "% {{name}}: Go on, then.",
-   "% {{name}}: I never asked you for anything.",
-   "% {{name}}: Do it, then. Do it.",
-   "% {{name}}: You think this makes you strong?",
-   "% {{name}}: Please. I can still finish the passage.",
-   "% {{name}}: This isn't in the book. This isn't how it goes.",
-   "% {{name}}: Wait. Think about what I'm worth to you.",
-   "% {{name}}: We can still come to an arrangement.",
-   "% {{name}}: Hey. It's me. Look at me.",
-   "% {{name}}: You don't want to do this. I know you.",
-   "% {{name}}: They'll all know what you are after this.",
-   "% {{name}}: This isn't what we came here for.",
-   "% {{name}}: Put it down. Slowly.",
-   "% {{name}}: I can get you out of here. Tonight. I know the way.",
-   "% {{name}}: Whatever I did, I'll fix it. I'll fix it.",
-   "% {{name}}: I did everything you asked."
-  ],
-  "talk.news_sign": [
-   "% {{name}}: {{other}} doesn't sleep. I hear them up all night.",
-   "% {{name}}: Every time I wake up, {{other}} is sitting on the edge of their bed. Eyes open.",
-   "% {{name}}: {{other}} talks and none of it adds up. Words in the wrong order.",
-   "% {{name}}: {{other}} prayed at supper. I couldn't follow a word of it.",
-   "% {{name}}: {{other}} bit my head off over a spoon.",
-   "% {{name}}: Say good morning to {{other}} and see what you get back.",
-   "% {{name}}: {{other}} has scratched their arms raw.",
-   "% {{name}}: {{other}} can't stop scratching. Their neck is red with it.",
-   "% {{name}}: {{other}} has been sulking all week. Won't say why.",
-   "% {{name}}: {{other}} sat at the back with their lip out the whole mass.",
-   "% {{name}}: {{other}} is burnt red. Peeling, even.",
-   "% {{name}}: Have you seen {{other}}'s face? Like they've been standing in an oven.",
-   "% {{name}}: I'm sure it's nothing, though.",
-   "% {{name}}: I didn't want to say. I'm sure they're fine.",
-   "% {{name}}: I'd keep an eye on them. On all of them.",
-   "% {{name}}: Don't say I didn't tell you.",
-   "% {{name}}: Just so you know who you're dealing with.",
-   "% {{name}}: I'm only telling you what I saw."
-  ],
   "talk.news_nothing": [
    "% {{name}}: Nothing worth your time.",
    "% {{name}}: No. I'd say if there were.",
@@ -654,14 +517,6 @@
    "Some mornings, seekers come to your door asking to join. You can admit or deny them from the farm",
    "Any of them could be carrying it. There's no way to be sure",
    "Watch them while they talk. It shows itself, though most of its signs have ordinary causes too"
-  ],
-  "tutorial.tip_command": [
-   "Open the folder to see who sleeps where and give everyone a job for the week.",
-   "GARDEN grows food. FORAGE sends them away for 2 weeks to bring food back. STUDY works toward the rite, and reveals the other signs.",
-   "ask what they've seen, how you seem, or shoot them.",
-   "gardeners scratch, those who study pout, foragers come home sunburnt. A sign nobody's week explains is real.",
-   "You only see the signs of whoever slept beside you. For everyone else, you have to ask, and each of them bends the truth their own way.",
-   "Swap beds in the folder. From its third mass, it reaches whoever shares the room, and whoever works the same job two weeks running."
   ],
   "tutorial.tip_infected": [
    "Someone on your farm is possessed. It will kill them within seven masses, and it will reach whoever shares their room."

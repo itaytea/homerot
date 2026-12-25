@@ -106,7 +106,6 @@ No one kept watch last night.
 ~ food_rotted
 % Mold got into the stores. {{amount}} meals had to be thrown out.
 % Some of the stored food had gone grey and soft. {{amount}} meals lost.
-% Too much food, not enough cold. {{amount}} meals rotted.
 => END
 
 ~ winter_soon
@@ -492,63 +491,87 @@ if amount > 0
 => END
 
 # forager_hurt: replaces forager_returned when the forager came back hurt.
-# {{name}}, {{amount}} = meals, {{days}} = days off work.
+# {{name}}, {{amount}} = meals, {{materials}} = materials, {{days}} = days off work.
 ~ forager_hurt
 %
-	{{name}} came back limping, carrying {{amount}} meals.
-	They need {{days}} days off their feet.
+	{{name}} is back, visibly shaken.
+	They would not tell anyone about their trip, in fact, they did not say much at all tonight. 
+	You figure it's best to let them rest for a few days. 
+	They manage to bring enough food for {{amount}} meals and {{materials}} materials.
 %
-	{{name}} twisted an ankle on the road, but made it back.
-	{{amount}} meals. No work for {{days}} days.
-%
-	{{name}} came home bleeding from a cut on their arm.
-	They brought {{amount}} meals. {{days}} days to heal.
-%
-	{{name}} took a fall on the way home, but held on to the bag.
-	{{amount}} meals. {{days}} days of rest, at least.
-%
-	A dog bit {{name}} on the road. They still got home with {{amount}} meals
-	They need {{days}} days to heal.
+	{{name}} is back, with what seems like a roll of paper towels stained by blood wrapped around their hand
+	They brought {{amount}} meals and {{materials}} materials home.
+	However, it's probably best to let them heal for a few days.
 => END
 
 ~ food_stolen_bold
-% Whoever is stealing isn't even hiding it now. {{amount}} meals gone.
-% The thief is getting greedy. {{amount}} meals vanished overnight.
-% A whole shelf of the pantry is empty. {{amount}} meals, gone.
-% {{amount}} meals missing. The thief is getting bolder.
-% Someone took {{amount}} meals. They know nobody will stop them.
+% Whoever is stealing has no care for subtlety anymore. {{amount}} meals gone.
+% Someone is getting greedy... {{amount}} meals vanished overnight.
+% A whole shelf of the pantry is empty. {{amount}} meals nowhere to be found.
+% {{amount}} meals missing. Bold move.
+% Someone took {{amount}} meals. Perhaps they figure nobody will stop them.
 => END
 
 ~ green_thumb
-% {{name}} has a feel for the soil now. The garden will give more.
-% {{name}} knows every row of the garden by heart.
-% After weeks in the dirt, {{name}} has become a real gardener.
-% {{name}} worked out which plants like shade. The harvest will grow.
-% The garden loves {{name}}. Everything they plant comes up strong.
+% {{name}} seems to be naturally inclined at gardening. The garden gives more when they're at the rows.
+% {{name}} knows the garden by heart. 
+% You could mistake {{name}} for a professional gardener.
+% {{name}} worked out which plants grow best in this climate. The harvest will grow.
+% The garden loves {{name}}.
 => END
 
 ~ raid_beaten
-% The raiders came in the night. {{name}} held them off.
-% Shouts at the fence. {{name}} drove the raiders away.
-% {{name}} fought off the raiders, barely.
-% The raiders tried the gate. {{name}} sent them running.
-% {{name}} stood their ground. The raiders left empty-handed.
+%
+	The raiders came in the night. 
+	{{name}} managed to hold them off.
+%
+	The raiders came in the night. 
+	Luckily, they couldn't get past {{name}}
+%
+	The raiders came in the night. 
+	{{name}} fought them off, barely.
+%
+	The raiders came in the night. 
+	They tried the gate. {{name}} sent them running.
+%
+	The raiders came in the night. 
+	{{name}} stood their ground. The raiders left empty-handed.
 => END
 
 ~ raid_beaten_well
-% The raiders took one look at {{name}} and ran.
-% {{name}} handled the raiders like it was nothing. A born guard.
-% Three raiders came. {{name}} sent all three running, unhurt.
-% {{name}} was waiting for them. The raiders never got past the gate.
-% Nobody gets past {{name}}. The raiders learned that the hard way.
+%
+	The raiders came in the night. 
+	They took one look at {{name}} and ran.
+%
+	The raiders came in the night. 
+	{{name}} handled them raiders like it was nothing.
+%
+	The raiders came in the night. 
+	Three of them came. {{name}} sent all three running.
+%
+	The raiders came in the night. 
+	{{name}} was waiting for them. The raiders never got past the gate.
+%
+	The raiders came in the night. 
+	Nobody gets past {{name}}. They learned that the hard way.
 => END
 
 ~ raid_lost
-% The raiders overpowered {{name}}. They took {{amount}} meals.
-% {{name}} didn't survive the raid. {{amount}} meals were taken.
-% The raiders cut {{name}} down at the gate and took {{amount}} meals.
-% {{name}} fought alone and lost. The raiders left with {{amount}} meals.
-% You found {{name}} by the gate at dawn. {{amount}} meals were gone.
+%
+	The raiders came in the night. 
+	They overpowered {{name}}. They took {{amount}} meals.
+%
+	The raiders came in the night. 
+	{{name}} didn't survive the raid. {{amount}} meals were taken.
+%
+	The raiders came in the night. 
+	They killed {{name}} down at the gate and took {{amount}} meals.
+%
+	The raiders came in the night. 
+	{{name}} fought alone and lost. The raiders left with {{amount}} meals.
+%
+	The raiders came in the night. 
+	You found {{name}} by the gate at dawn. {{amount}} meals were gone.
 => END
 
 ~ raid_unguarded
@@ -603,9 +626,7 @@ if amount > 0
 => END
 
 ~ refused_work
-%
-	{{name}} refused to work.
-	"Why should I, when nobody cares about me?"
+% {{name}} refused to work.
 % Testing the waters, {{name}} has skipped their duties this week
 % {{name}} has seemed resentful lately, and this week they refused to work
 => END
@@ -622,18 +643,16 @@ if amount > 0
 % You notice {{name}} has been keeping a box underneath their bed
 => END
 
-
 # ================================================================ The rot (homerot rooms)
 
 # The first mass: a reminder of the one sign you know ({{symptom}}, in the old words).
 # The intro says it in full; this stays in the log.
 ~ premonition
-You will know it by its {{symptom}}.
+You will know it by its {{symptom}}. You will know it by its {{symptom}}. You will know it by its {{symptom}}.
 => END
 
 ~ full_house
-Six of you live on the farm, two to a room. They chose to follow you here. They trust you.
-There is no test for it. There is only what you see, and what they tell you.
+You must find it.
 => END
 
 # A sign your roommate showed tonight (you sleep beside them). Real or innocent, it reads the same.

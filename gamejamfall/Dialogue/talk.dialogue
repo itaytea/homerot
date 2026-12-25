@@ -7,41 +7,37 @@
 
 ~ talk_open
 if attribute == "Paranoid"
-	% {{name}}: Did anyone see you come for me?
-	% {{name}}: Shut the door first. Then ask.
+	% {{name}}: What's going on? Did I do something?
+	% {{name}}: Do you think people can hear us?
 elif attribute == "Gossip"
-	% {{name}}: Oh, good. I have so much to tell you.
-	% {{name}}: You heard about the kitchen. No? Sit down.
+	% {{name}}: Oh, good. There's so much to say.
+	% {{name}}: Tell me everything...
 elif attribute == "Thief"
-	% {{name}}: Whatever they said I took, I didn't.
-	% {{name}}: I was just on my way to see you, actually.
+	% {{name}}: Whatever they said I took, it's not true.
 elif attribute == "Hoarder"
-	% {{name}}: Is this about the pantry?
 	% {{name}}: I can't stay long. I left my things out.
 elif attribute == "Lone wolf"
-	% {{name}}: You called for me.
-	% {{name}}: I was working. What is it.
+	% {{name}}: You called for me?
+	% {{name}}: Hello father.
 elif attribute == "Hothead"
-	% {{name}}: If this is about the fight, they started it.
-	% {{name}}: Finally. I've waited all week to talk to you.
+	% {{name}}: Look, I don't really have a lot of time.
+	% {{name}}: What you want me for?
 elif attribute == "Nerd"
-	% {{name}}: There's a passage in the old books you should see. Sorry. You first.
+	% {{name}}: I've been reading a lot and well... Sorry. You first.
 	% {{name}}: Oh. Me? Yes. Sorry. Yes.
 elif attribute == "Schemer"
-	% {{name}}: I was hoping you'd call. I have an idea that helps us both.
-	% {{name}}: You look like someone who could use a favor.
+	% {{name}}: I was hoping you'd call me, father. Something is up.
+	% {{name}}: Anything I can do for you, father?
 elif attribute == "Charmer"
-	% {{name}}: There you are. The house is warmer when you walk through it.
-	% {{name}}: You remembered my name. Of course you did.
+	% {{name}}: There you are father, what will we do without you?
 elif attribute == "Ideologue"
-	% {{name}}: Good. I've been thinking about how we do things here.
-	% {{name}}: We need to talk about the others.
+	% {{name}}: I've been thinking about how we do things here. Wanted to talk to you.
+	% {{name}}: Father, we need to talk about the others.
 elif attribute == "Survivalist"
-	% {{name}}: The back fence is loose. Thought you should know. What is it.
-	% {{name}}: I keep my eyes open. Ask.
+	% {{name}}: I keep my eyes open father. Ask.
 else
-	% {{name}}: Anything you need. I'll get it done.
-	% {{name}}: Put me to work. Please.
+	% {{name}}: What's going on?
+	% {{name}}: You called me, father?
 - Seen anything odd?
 - How do I seem to you?
 - Shoot.
@@ -52,38 +48,34 @@ else
 # One line, shown while the Shoot prompt waits.
 ~ gunpoint
 if attribute == "Paranoid"
-	% {{name}}: I knew it. I knew it would be you.
-	% {{name}}: Who told you? Tell me who told you.
+	% {{name}}: I knew it. I knew it. I knew it.
+	% {{name}}: Who told you? Tell me who told you. Please.
 elif attribute == "Gossip"
-	% {{name}}: Whatever they said about me, it isn't true. Ask anyone.
-	% {{name}}: Wait. I can tell you things. I know things.
+	% {{name}}: Ask anyone. Whatver they said about me isn't true.
+	% {{name}}: Wait. I know things, I know things you might not know.
 elif attribute == "Thief"
-	% {{name}}: Take it back. Take all of it back. Please.
-	% {{name}}: I'll go. I'll go tonight. You'll never see me again.
+	% {{name}}: Take it back. Take all of it back. Please...
 elif attribute == "Hoarder"
-	% {{name}}: There's food under my bed. It's yours. All of it.
-	% {{name}}: I was saving it for us. For all of us.
+	% {{name}}: Is it because of the stash? Father, please. 
+	% {{name}}: I was saving it for us. For all of us...
 elif attribute == "Lone wolf"
-	% {{name}}: Go on, then.
-	% {{name}}: I never asked you for anything.
+	% {{name}}: ...
+	% {{name}}: I never asked you for anything...
 elif attribute == "Hothead"
-	% {{name}}: Do it, then. Do it.
-	% {{name}}: You think this makes you strong?
+	% {{name}}: Do it, then. Do it...
+	% {{name}}: Ha! Like you would ever do it.
 elif attribute == "Nerd"
-	% {{name}}: Please. I can still finish the passage.
-	% {{name}}: This isn't in the book. This isn't how it goes.
+	% {{name}}: This isn't in the scripture. Please. 
 elif attribute == "Schemer"
-	% {{name}}: Wait. Think about what I'm worth to you.
-	% {{name}}: We can still come to an arrangement.
+	% {{name}}: We can still come to an arrangement...
 elif attribute == "Charmer"
-	% {{name}}: Hey. It's me. Look at me.
-	% {{name}}: You don't want to do this. I know you.
+	% {{name}}: Hey. It's me. Look at me. Father?
+	% {{name}}: You don't want to do this. I know you...
 elif attribute == "Ideologue"
-	% {{name}}: They'll all know what you are after this.
-	% {{name}}: This isn't what we came here for.
+	% {{name}}: Everyone will know who you are after this...
+	% {{name}}: You promised protection, you promised us a good life...
 elif attribute == "Survivalist"
-	% {{name}}: Put it down. Slowly.
-	% {{name}}: I can get you out of here. Tonight. I know the way.
+	% {{name}}: Put it down father. Slowly....
 else
 	% {{name}}: Whatever I did, I'll fix it. I'll fix it.
 	% {{name}}: I did everything you asked.
@@ -95,23 +87,23 @@ if symptom == "insomnia"
 	% {{name}}: {{other}} doesn't sleep. I hear them up all night.
 	% {{name}}: Every time I wake up, {{other}} is sitting on the edge of their bed. Eyes open.
 elif symptom == "nonsense"
-	% {{name}}: {{other}} talks and none of it adds up. Words in the wrong order.
-	% {{name}}: {{other}} prayed at supper. I couldn't follow a word of it.
+	% {{name}}: {{other}} talks and talks and none of it adds up.
+	% {{name}}: {{other}} prayed at supper. Not a prayer I know. 
 elif symptom == "irritable"
-	% {{name}}: {{other}} bit my head off over a spoon.
+	% {{name}}: {{other}} bit my head off over nothing.
 	% {{name}}: Say good morning to {{other}} and see what you get back.
 elif symptom == "itching"
-	% {{name}}: {{other}} has scratched their arms raw.
-	% {{name}}: {{other}} can't stop scratching. Their neck is red with it.
+	% {{name}}: have you seen {{other}}'s arms? They scratched them raw.
+	% {{name}}: {{other}} can't stop scratching. Their neck is red.
 elif symptom == "pouting"
 	% {{name}}: {{other}} has been sulking all week. Won't say why.
 	% {{name}}: {{other}} sat at the back with their lip out the whole mass.
 else
-	% {{name}}: {{other}} is burnt red. Peeling, even.
+	% {{name}}: {{other}} is burnt red. Peeling, even. Not like we see the sun 
 	% {{name}}: Have you seen {{other}}'s face? Like they've been standing in an oven.
 if trait == "pleaser"
 	% {{name}}: I'm sure it's nothing, though.
-	% {{name}}: I didn't want to say. I'm sure they're fine.
+	% {{name}}: I didn't want to say...
 elif trait == "paranoid"
 	% {{name}}: I'd keep an eye on them. On all of them.
 	% {{name}}: Don't say I didn't tell you.
